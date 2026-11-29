@@ -1,0 +1,282 @@
+{
+  "version": "1.0.0",
+  "about": "The Quantum Atlas: one record per stage. The page reads all its text, labels, sources, camera and sound from here. 'fov' is log10 of the frame's height in metres when resting on the stage. 'transition' says how the journey leaves a stage: 'zoom' (dive by the difference in fov, towards 'aim', a point in this stage's scene) or 'morph'; 'secs' is how long it takes. 'details' are the three short panels; 'drawn' says what is procedural or exaggerated.",
+  "stages": [
+    {
+      "id": "fingertip",
+      "stage": 0,
+      "tick": "You",
+      "title": "Your fingertip",
+      "label": "observed",
+      "fov": -1.7,
+      "scale": "the frame is 2 centimetres tall",
+      "note": "Start where you are. Everything you can touch obeys rules you already know: a thing sits in one place, moves along one path, and stays what it is whether or not anyone looks. Hold on to those rules. On the way down, most of them break.",
+      "details": [
+        {"h": "Compare", "t": "A fingertip is about a centimetre across. Each step of this journey shrinks the frame by powers of ten."},
+        {"h": "How we see it", "t": "With our eyes, which catch visible light: waves about 380 to 700 nanometres long."},
+        {"h": "The rules here", "t": "Classical physics. Things have a definite place and speed, and looking at them does not change them."}
+      ],
+      "drawn": "the ridge pattern is procedural, and the colours are artistic.",
+      "rest": "where we start",
+      "sources": ["eames-powers-of-ten", "nasa-visible-light"],
+      "camera": {"dist": 3.2, "yaw": 0.15, "pitch": 0.1, "spin": 0.02},
+      "voice": {"root": 55, "chord": [1, 1.5, 2, 3], "wave": "sine", "bright": 700, "detune": 5, "noise": 0.05, "pulse": 0.07, "bell": 0.06, "gain": 0.8},
+      "transition": {"type": "zoom", "secs": 9, "aim": [0.05, 0.16, 0.45]}
+    },
+    {
+      "id": "hair",
+      "stage": 1,
+      "tick": "Hair",
+      "title": "A single hair",
+      "label": "observed",
+      "fov": -3.6,
+      "scale": "the frame is 250 micrometres tall",
+      "note": "A hundred times closer, a hair is a column wrapped in thin overlapping scales, laid like roof tiles. It is about the smallest thing most of us have ever seen with the naked eye.",
+      "details": [
+        {"h": "Compare", "t": "Human hairs range from about 17 to 181 micrometres thick (a micrometre is a thousandth of a millimetre)."},
+        {"h": "How we see it", "t": "A magnifying glass, then a light microscope: curved glass bends light so a small thing fills more of the eye."},
+        {"h": "The rules here", "t": "Still classical. Light acts like rays that lenses can bend and focus."}
+      ],
+      "drawn": "scale edges are procedural; the stage shows what lives at each scale, so the dive goes through scale, not into the hair itself.",
+      "sources": ["ley-hair", "britannica-hair"],
+      "camera": {"dist": 3.3, "yaw": 0.1, "pitch": 0.15, "spin": 0.015},
+      "voice": {"root": 61.7, "chord": [1, 1.5, 2.25, 3], "wave": "sine", "bright": 850, "detune": 6, "noise": 0.06, "pulse": 0.09, "bell": 0.07, "gain": 0.75},
+      "transition": {"type": "zoom", "secs": 7, "aim": [0, 0, 0.62]}
+    },
+    {
+      "id": "cells",
+      "stage": 2,
+      "tick": "Cells",
+      "title": "Red blood cells",
+      "label": "observed",
+      "fov": -4.6,
+      "scale": "the frame is 25 micrometres tall",
+      "note": "Dimpled discs about 8 micrometres wide carry oxygen round your body. There are some 25 trillion of them: most of the cells in you. The green rods are bacteria, about 2 micrometres long. Here, light itself starts to run out of room.",
+      "details": [
+        {"h": "Compare", "t": "Red blood cell: about 7.8 µm across. E. coli bacterium: about 2 µm long and 1 µm wide."},
+        {"h": "How we see it", "t": "A light microscope. Ernst Abbe showed in 1873 that it cannot separate details much finer than about 0.2 µm: half the wavelength of light."},
+        {"h": "The rules here", "t": "Light is a wave, and a wave blurs anything smaller than about half its own length."}
+      ],
+      "drawn": "cells use Evans and Fung's measured profile; their placement and colours are artistic.",
+      "sources": ["sender-2016", "evans-fung-1972", "bionumbers-ecoli", "nobel-2014-chem"],
+      "camera": {"dist": 3.4, "yaw": 0, "pitch": 0.2, "spin": 0.02},
+      "voice": {"root": 73.4, "chord": [1, 1.5, 2, 2.5], "wave": "triangle", "bright": 900, "detune": 7, "noise": 0.08, "pulse": 0.12, "bell": 0.08, "gain": 0.7},
+      "transition": {"type": "zoom", "secs": 8, "aim": [0, 0, 0.4]}
+    },
+    {
+      "id": "virus",
+      "stage": 3,
+      "tick": "Virus",
+      "title": "A virus",
+      "label": "observed",
+      "fov": -6.6,
+      "scale": "the frame is 250 nanometres tall",
+      "note": "A coronavirus particle is about a tenth of a micrometre wide: a fatty shell studded with spike proteins. The three waves behind it are violet, green and red light, drawn to the same scale. They are far too long to trace its shape, so to see it we need something with a shorter wave.",
+      "details": [
+        {"h": "Compare", "t": "Coronavirus: about 60 to 140 nm across. Visible light: waves 380 to 700 nm long. Light microscope limit: about 200 nm."},
+        {"h": "How we see it", "t": "An electron microscope. Electrons are waves too (de Broglie, 1924), with wavelengths far shorter than light's. Ernst Ruska built the first in the 1930s."},
+        {"h": "The rules here", "t": "Wave–particle duality: matter has a wavelength. It is the first quantum rule we meet, and it is how we see past light."}
+      ],
+      "drawn": "the shell and spikes are procedural; the light waves are to scale.",
+      "sources": ["zhu-2020", "nasa-visible-light", "nobel-2014-chem", "nobel-1929-phys", "nobel-1986-phys"],
+      "camera": {"dist": 3.3, "yaw": -0.35, "pitch": 0.15, "spin": 0.03},
+      "voice": {"root": 82.4, "chord": [1, 1.5, 1.875, 3], "wave": "triangle", "bright": 1000, "detune": 8, "noise": 0.1, "pulse": 0.15, "bell": 0.1, "gain": 0.65},
+      "transition": {"type": "zoom", "secs": 8, "aim": [0, 0, 0]}
+    },
+    {
+      "id": "dna",
+      "stage": 4,
+      "tick": "DNA",
+      "title": "DNA",
+      "label": "observed",
+      "fov": -8.3,
+      "scale": "the frame is 5 nanometres tall",
+      "note": "The double helix is 2 nanometres wide and twists once every 3.4 nanometres, about ten rungs. Each rung is a pair of bases, and their order spells out instructions for building you.",
+      "details": [
+        {"h": "Compare", "t": "DNA helix: about 2 nm wide. One turn: 3.4 nm. A coronavirus is about 50 helix-widths across."},
+        {"h": "How we see it", "t": "X-ray diffraction first: Rosalind Franklin's photographs showed the helix in 1952. Today cryo-electron microscopy images molecules frozen in ice."},
+        {"h": "The rules here", "t": "Chemistry. The bonds that hold the helix together are quantum effects: electrons shared between atoms."}
+      ],
+      "drawn": "base colours are artistic; the proportions follow Watson and Crick.",
+      "sources": ["watson-crick-1953", "franklin-gosling-1953", "nobel-2017-chem"],
+      "camera": {"dist": 3.3, "yaw": 0.2, "pitch": 0.1, "spin": 0.02},
+      "voice": {"root": 98, "chord": [1, 1.25, 1.5, 2], "wave": "sine", "bright": 1100, "detune": 6, "noise": 0.06, "pulse": 0.2, "bell": 0.12, "gain": 0.7},
+      "transition": {"type": "zoom", "secs": 7, "aim": [0, 0, 0]}
+    },
+    {
+      "id": "atom",
+      "stage": 5,
+      "tick": "Atom",
+      "title": "An atom",
+      "label": "observed",
+      "fov": -9.5,
+      "scale": "the frame is a third of a nanometre tall",
+      "note": "A hydrogen atom is about a tenth of a nanometre across. Its electron is not a tiny planet on an orbit. It is a cloud of where it might be found, and the cloud comes only in certain shapes. Four of them appear here in turn.",
+      "details": [
+        {"h": "Compare", "t": "Hydrogen atom: about 0.1 nm across (Bohr radius 0.053 nm). A hair is several hundred thousand atoms thick."},
+        {"h": "How we see it", "t": "Scanning tunnelling microscopes map atoms with a needle and a quantum effect, tunnelling. In 2013 a ‘quantum microscope’ imaged a hydrogen atom's electron wave."},
+        {"h": "The rules here", "t": "Quantum mechanics. The electron is a wave, and only certain standing-wave patterns fit. Uncertainty: the tighter its position, the less defined its momentum."}
+      ],
+      "drawn": "the clouds are sampled from hydrogen's real 1s, 2p and 3d orbitals; colour shows the wave's sign. Each is scaled to fill the frame (the larger ones are really larger), and the nucleus, invisible at this scale, is drawn as a point.",
+      "sources": ["nist-bohr", "nobel-1986-phys", "stodolna-2013"],
+      "camera": {"dist": 3.2, "yaw": 0.4, "pitch": 0.35, "spin": 0.05},
+      "voice": {"root": 110, "chord": [1, 1.5, 2, 3, 4], "wave": "sine", "bright": 1300, "detune": 4, "noise": 0.03, "pulse": 0.1, "bell": 0.18, "gain": 0.7},
+      "transition": {"type": "morph", "secs": 6}
+    },
+    {
+      "id": "superposition",
+      "stage": 6,
+      "tick": "Both",
+      "title": "Both paths at once",
+      "label": "observed",
+      "fov": -9.5,
+      "scale": "the rulebook: the two-slit experiment",
+      "note": "Fire electrons at two slits, one at a time. Each lands as a single dot, yet the dots pile up in stripes, as if every electron passed through both slits as a wave and met itself on the other side. Watch which slit it uses and the stripes vanish.",
+      "details": [
+        {"h": "In plain terms", "t": "Superposition: until it is measured, the electron is in a blend of ‘went left’ and ‘went right’. The blend is real enough to interfere with itself."},
+        {"h": "How we see it", "t": "Each electron makes one flash on a screen. The pattern appears only after thousands; Tonomura's team filmed it building up in 1989."},
+        {"h": "The rules here", "t": "A quantum state is a wave of possibilities that can add or cancel. Measuring gives one outcome, with odds set by the wave."}
+      ],
+      "drawn": "slit spacing and wave sizes are drawn for clarity, not to scale; where the dots land follows the real two-slit formula.",
+      "sources": ["tonomura-1989", "feynman-iii-1"],
+      "camera": {"dist": 3.7, "yaw": -0.55, "pitch": 0.3, "spin": 0},
+      "voice": {"root": 110, "chord": [1, 1.2, 1.5, 2.4], "wave": "sine", "bright": 1400, "detune": 9, "noise": 0.04, "pulse": 0.25, "bell": 0.3, "gain": 0.6},
+      "transition": {"type": "morph", "secs": 6}
+    },
+    {
+      "id": "tunnelling",
+      "stage": 7,
+      "tick": "Tunnel",
+      "title": "Through the wall",
+      "label": "observed",
+      "fov": -9.5,
+      "scale": "the rulebook: quantum tunnelling",
+      "note": "Send a particle at a barrier it has too little energy to climb. Classically it always bounces back. Its wave, though, leaks into the barrier and out the far side, so now and then the particle simply turns up beyond the wall.",
+      "details": [
+        {"h": "In plain terms", "t": "The wave never stops dead at a wall; it fades inside it. If the wall is thin, a little of the wave reaches the far side, and so, sometimes, does the particle."},
+        {"h": "Where it shows up", "t": "Alpha decay (Gamow, 1928) and the scanning tunnelling microscope. In 2025 a Nobel Prize went to tunnelling in an electric circuit big enough to hold."},
+        {"h": "The rules here", "t": "We never catch the particle inside the barrier; we count how often it appears beyond. The odds fall steeply as the wall gets thicker."}
+      ],
+      "drawn": "the share that gets through is exaggerated, so it can be seen.",
+      "sources": ["gamow-1928", "nobel-1986-phys", "nobel-2025-phys"],
+      "camera": {"dist": 3.4, "yaw": 0.55, "pitch": 0.25, "spin": 0},
+      "voice": {"root": 123.5, "chord": [1, 1.5, 2, 2.67], "wave": "sine", "bright": 1500, "detune": 7, "noise": 0.05, "pulse": 0.22, "bell": 0.2, "gain": 0.6},
+      "transition": {"type": "morph", "secs": 6}
+    },
+    {
+      "id": "entanglement",
+      "stage": 8,
+      "tick": "Linked",
+      "title": "Entangled",
+      "label": "observed",
+      "fov": -9.5,
+      "scale": "the rulebook: entanglement",
+      "note": "Make two particles together and send them apart. Neither has a definite spin of its own; they share one state between them. Measure one, and the other's result is fixed to match, however far away it is. Experiments rule out the idea that they carried hidden instructions all along.",
+      "details": [
+        {"h": "In plain terms", "t": "Like two coins that always land opposite, though neither was heads or tails until one was looked at. It cannot send a message: each side alone sees random results."},
+        {"h": "How we see it", "t": "Measure many pairs along chosen directions and compare the tallies. The correlations beat what any pre-set instructions could give (Bell's inequality; Nobel Prize 2022)."},
+        {"h": "Compare", "t": "Entangled photons from the Micius satellite stayed linked between ground stations 1,200 km apart (2017)."}
+      ],
+      "drawn": "gold and violet stand for the two spin results; which side gets which is random each round.",
+      "sources": ["nobel-2022-phys", "yin-2017"],
+      "camera": {"dist": 3.5, "yaw": 0.25, "pitch": 0.3, "spin": 0},
+      "voice": {"root": 130.8, "chord": [1, 1.5, 2, 3], "wave": "sine", "bright": 1600, "detune": 3, "noise": 0.03, "pulse": 0.1, "bell": 0.25, "gain": 0.6},
+      "transition": {"type": "zoom", "secs": 12, "aim": [0, 0, 0]}
+    },
+    {
+      "id": "nucleus",
+      "stage": 9,
+      "tick": "Nucleus",
+      "title": "The nucleus",
+      "label": "observed",
+      "fov": -13.6,
+      "scale": "the frame is 25 femtometres tall",
+      "note": "Ten thousand times smaller again. A gold nucleus packs 79 protons and 118 neutrons into a ball about 14 femtometres wide, tens of thousands of times narrower than the atom around it. Nearly all of an atom's mass is here; nearly all of its volume is empty.",
+      "details": [
+        {"h": "Compare", "t": "Gold nucleus: about 14 fm across (radius ≈ 1.2 fm × 197^⅓). A proton or neutron: about 1.7 fm. A femtometre is a millionth of a nanometre."},
+        {"h": "How we see it", "t": "Rutherford (1911) fired alpha particles at gold foil and a few bounced straight back. Later, fast electrons mapped nuclei and nucleons (Hofstadter, Nobel Prize 1961)."},
+        {"h": "The rules here", "t": "The strong nuclear force. It overpowers the protons' electric repulsion, but only over about a femtometre, so nuclei stay tiny."}
+      ],
+      "drawn": "protons (red) and neutrons (blue) are fuzzy balls in a procedural packing; each hints at the three quarks inside.",
+      "sources": ["hyperphysics-nuclear-size", "hyperphysics-forces", "rutherford-1911", "nobel-1961-phys"],
+      "camera": {"dist": 3.4, "yaw": 0.3, "pitch": 0.25, "spin": 0.04},
+      "voice": {"root": 164.8, "chord": [1, 1.5, 2, 2.5, 3], "wave": "triangle", "bright": 1300, "detune": 10, "noise": 0.12, "pulse": 0.6, "bell": 0.1, "gain": 0.55},
+      "transition": {"type": "zoom", "secs": 7, "aim": [0.3, 0.2, 0.55]}
+    },
+    {
+      "id": "proton",
+      "stage": 10,
+      "tick": "Proton",
+      "title": "Inside a proton",
+      "label": "model",
+      "fov": -14.7,
+      "scale": "the frame is 2 femtometres tall",
+      "note": "A proton is not a solid ball. Three quarks move inside it, bound by gluons in a field so strong that pulling a quark out only makes new quarks. Around them, quark–antiquark pairs flicker in and out. Most of the proton's mass is the energy of all this motion.",
+      "details": [
+        {"h": "Compare", "t": "Proton charge radius: 0.84 fm. The three quarks' own masses are a small fraction of the proton's; the rest is field energy."},
+        {"h": "How we see it", "t": "Deep inelastic scattering: at SLAC in the late 1960s, electrons fired at protons bounced off hard point-like lumps inside them (Nobel Prize 1990)."},
+        {"h": "The rules here", "t": "Quantum chromodynamics. Quarks carry ‘colour’ charge, a name only. The force between them grows with distance, so a quark is never seen alone (Nobel Prize 2004)."}
+      ],
+      "drawn": "a picture of the theory, not an image: quark paths, flux tubes and the flickering pairs are procedural. Red, green and blue are the theory's labels, drawn literally.",
+      "sources": ["nist-proton-radius", "nobel-1990-phys", "nobel-2004-phys", "durr-2008"],
+      "camera": {"dist": 3.3, "yaw": 0, "pitch": 0.2, "spin": 0.04},
+      "voice": {"root": 196, "chord": [1, 1.2, 1.5, 1.8], "wave": "sawtooth", "bright": 900, "detune": 14, "noise": 0.15, "pulse": 0.9, "bell": 0.05, "gain": 0.45},
+      "transition": {"type": "zoom", "secs": 10, "aim": [0, 0, 0]}
+    },
+    {
+      "id": "fields",
+      "stage": 11,
+      "tick": "Fields",
+      "title": "Ripples in fields",
+      "label": "model",
+      "fov": -18.5,
+      "scale": "below a billionth of a billionth of a metre",
+      "note": "Quarks and electrons show no size at all: no experiment has found one. In our best theory, every particle is a ripple in a field that fills all of space: a field for electrons, one for each kind of quark, one for light. A ripple in one field can hand its energy to another.",
+      "details": [
+        {"h": "Compare", "t": "Quark radius: below about 0.43 × 10⁻¹⁸ m (ZEUS, 2016). The Higgs field was found through its ripple, the Higgs boson, in 2012."},
+        {"h": "How we see it", "t": "Colliders. Higher energy means a shorter wavelength and a finer probe: the electron microscope's trick, scaled up enormously."},
+        {"h": "The rules here", "t": "Quantum field theory and the Standard Model, tested to extraordinary precision. Particles are the smallest possible ripples, or quanta, of their fields."}
+      ],
+      "drawn": "fields are drawn as three glowing sheets; real fields fill all of space. The packets and the handed-on ring are illustrative.",
+      "sources": ["zeus-2016", "atlas-2012", "nobel-1990-phys"],
+      "camera": {"dist": 3.6, "yaw": 0.5, "pitch": 0.45, "spin": 0.03},
+      "voice": {"root": 220, "chord": [1, 1.5, 2, 3, 4.5], "wave": "sine", "bright": 1800, "detune": 6, "noise": 0.04, "pulse": 0.3, "bell": 0.22, "gain": 0.55},
+      "transition": {"type": "zoom", "secs": 16, "aim": [0, 0, 0]}
+    },
+    {
+      "id": "planck",
+      "stage": 12,
+      "tick": "Planck",
+      "title": "The Planck length",
+      "label": "art",
+      "fov": -34.5,
+      "scale": "1.6 × 10⁻³⁵ metres",
+      "note": "Sixteen more powers of ten down lies the Planck length, built from gravity's strength, the speed of light and the quantum. Here our two great theories, quantum mechanics and general relativity, stop working together. Spacetime itself may turn grainy or foamy. Nobody knows: this picture is a guess.",
+      "details": [
+        {"h": "Compare", "t": "Planck length: 1.616 × 10⁻³⁵ m. A proton is about 10²⁰ times wider: a hundred billion billion times."},
+        {"h": "How we see it", "t": "We can't. A probe fine enough would pack so much energy into so small a space that, in current theory, it would form a black hole first."},
+        {"h": "The rules here", "t": "Unknown. A theory of quantum gravity is needed: string theory, loop quantum gravity or something not yet imagined. The Higher Dimensions journey picks up this thread."}
+      ],
+      "drawn": "the foam is artistic: Wheeler's idea of spacetime fluctuating at the smallest scales, drawn as bubbles.",
+      "sources": ["nist-planck-length", "wheeler-1955", "baez-planck"],
+      "camera": {"dist": 3.4, "yaw": 0, "pitch": 0.1, "spin": 0.05},
+      "voice": {"root": 246.9, "chord": [1, 1.414, 2, 2.828], "wave": "sine", "bright": 2200, "detune": 18, "noise": 0.2, "pulse": 0.4, "bell": 0.3, "gain": 0.5},
+      "rest": "the end of the known",
+      "transition": {"type": "morph", "secs": 6}
+    }
+  ],
+  "ruler": [
+    {"name": "fingertip", "log10": -2, "source": "eames-powers-of-ten"},
+    {"name": "human hair", "log10": -4.15, "source": "ley-hair"},
+    {"name": "red blood cell", "log10": -5.11, "source": "evans-fung-1972"},
+    {"name": "bacterium", "log10": -5.7, "source": "bionumbers-ecoli"},
+    {"name": "light's wavelength", "log10": -6.3, "source": "nasa-visible-light"},
+    {"name": "virus", "log10": -7, "source": "zhu-2020"},
+    {"name": "DNA helix", "log10": -8.7, "source": "watson-crick-1953"},
+    {"name": "hydrogen atom", "log10": -9.97, "source": "nist-bohr"},
+    {"name": "gold nucleus", "log10": -13.85, "source": "hyperphysics-nuclear-size"},
+    {"name": "proton", "log10": -14.77, "source": "nist-proton-radius"},
+    {"name": "quark (upper limit)", "log10": -18.07, "source": "zeus-2016"},
+    {"name": "Planck length", "log10": -34.79, "source": "nist-planck-length"}
+  ]
+}
