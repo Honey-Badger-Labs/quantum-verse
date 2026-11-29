@@ -24,6 +24,10 @@ Jump to a stage with a hash: `#hair`, `#atom`, `#superposition`, `#proton`, `#pl
 
 Every stage is labelled **Observed**, **Model-dependent** or **Artistic interpretation**, and says what is procedural. See [docs/science-policy.md](docs/science-policy.md). The show is made with AI (Claude).
 
+## Companion
+
+[Higher Dimensions](https://github.com/Honey-Badger-Labs/higher-dimensions) picks up at the Planck length, where extra dimensions are thought to hide, and climbs from a point to the eleven of M-theory.
+
 ## Adding a stage
 
 1. Add a shape function, a branch in `shape()`, and raise `SHAPE_COUNT`.
