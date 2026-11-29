@@ -10,6 +10,7 @@
 - The atom samples hydrogen orbitals exactly (gamma-distributed radii, rejection-sampled angles); keep the sampling honest if you change it.
 - Sound: one voice per stage from its `voice` record in the Atlas (`audio.js`). Modulate amplitude only, never filter frequencies at audio rate; schedule bells ahead of the audio clock.
 - To look at a stage, serve the folder (`npm run serve`) and screenshot `index.html?time=7#<id>` in headless Chrome with SwiftShader (`?time` freezes the animation clock); `file://` cannot load the Atlas.
+- Also published as a claude.ai artifact (https://claude.ai/artifact/Lon9Gy1FYH6uv8qybZxrfW). Republish `index.html` (without its doctype, html, head and body tags, which the host adds) with `audio.js` and `data/*.json` together. It is private (owner only).
 
 ## Commits
 
