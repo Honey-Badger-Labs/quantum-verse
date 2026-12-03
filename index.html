@@ -172,28 +172,48 @@ vec3 rotAxis(vec3 p,vec3 ax,float a){return p*cos(a)+cross(ax,p)*sin(a)+ax*dot(a
 // sum of k exponentials: a gamma(k) variate, used to sample the hydrogen orbitals' radial densities exactly
 float gam(int k,uint off){float p=0.;for(int i=0;i<7;i++){if(i<k)p-=log(max(rnd(off+uint(i)),1e-7));}return p;}
 
-// ---- 0: a fingertip, its ridges looping round a core -------------------------------------------------
+// ---- 0: a fingertip: a loop fingerprint, ridges recurving round a core above arches, meeting at a delta --
+// ridge phase: whole numbers are ridge crests. A loop (U-shaped ridges opening down and sweeping left) blends
+// into arches across the lower pad; slow wobbles keep the ridges from looking machined.
+float ridgeF(vec2 p){
+  vec2 c=vec2(.06,.22),d=p-c;
+  float leg=min(d.y,0.);
+  vec2 dl=vec2(d.x+.55*leg*leg*1.6+.25*leg,max(d.y,0.)*.82);
+  float loopF=length(dl);
+  float archF=(c.y-.18-p.y)+.22*exp(-p.x*p.x*2.2)-.05*p.x;
+  float w=smoothstep(-.18,-.5,d.y-.25*abs(d.x));
+  float ph=mix(loopF,archF+.3,w);
+  ph+=.012*sin(p.x*9.+p.y*5.)+.008*sin(p.y*13.-p.x*7.+1.7);
+  return ph/.05;
+}
 void finger(){
-  float n=floor(s.x*30.);
-  float th=s.y*TAU;
-  float rr=(n+.5+(s.z-.5)*.2)/30.;
-  float sw=1.1*exp(-rr*3.5);
-  vec2 q=rr*1.6*vec2(cos(th+sw)*.9,sin(th+sw)*1.12);
-  // below the core the outer ridges flatten into arches, as they do on real fingers
-  q.y-=.35*smoothstep(.3,1.,rr)*max(-sin(th),0.);
-  q+=vec2(.05,.16);
+  // start anywhere on the pad, then slide onto the nearest ridge crest (two Newton steps on the phase)
+  float a=s.y*TAU,r=sqrt(rnd(23u));
+  vec2 q=vec2(cos(a)*.74,sin(a)*.98)*r;
+  for(int i=0;i<2;i++){
+    const float e=.003;
+    float f=ridgeF(q);
+    vec2 g=vec2(ridgeF(q+vec2(e,0.))-ridgeF(q-vec2(e,0.)),ridgeF(q+vec2(0.,e))-ridgeF(q-vec2(0.,e)))/(2.*e);
+    q-=(f-floor(f+.5))*g/max(dot(g,g),1e-4);
+  }
+  float f=ridgeF(q),n=floor(f+.5);
+  // ridge endings and short breaks: real ridges stop, start and fork
+  float brk=sin(q.x*31.+n*1.7)*sin(q.y*27.-n*2.3)+.5*sin(q.x*57.-q.y*49.+n);
+  bool gap=brk>1.05;
   vec2 qe=q/vec2(.74,.98);
-  float e=dot(qe,qe);
-  bool on=e<1.;
-  if(!on){float a=s.y*TAU,r=sqrt(s.z);q=vec2(cos(a)*.74,sin(a)*.98)*r;e=r*r;}
-  float z=sqrt(max(1.-e,0.))*.45;
+  float e2=dot(qe,qe);
+  bool on=e2<1.&&!gap;
+  if(e2>=1.){q=vec2(cos(a)*.74,sin(a)*.98)*r;e2=r*r;}
+  q+=normalize(vec2(-1.,1.))*(s.z-.5)*.006;
+  float z=sqrt(max(1.-e2,0.))*.45;
   P=vec3(q,z);
   P.yz=rot(-.3)*P.yz;
-  float hue=fract(rr*1.1-t*.05);
+  P*=.78;
+  float hue=fract(n*.035-t*.05);
   vec3 skin=vec3(1.,.6,.48);
-  C=on?mix(skin,pal(hue)*1.1,.5):skin*.55;
-  A=on?.85*(.45+.55*z/.45):.08;
-  if(on&&s.w<.03){C=vec3(1.,.92,.7);A=1.5;Z=1.7;}
+  C=on?mix(skin,pal(hue)*1.1,.45):skin*.5;
+  A=on?.9*(.4+.6*z/.45)*smoothstep(1.,.93,e2):.06;
+  if(on&&s.w<.025){C=vec3(1.,.95,.75);A=1.4;Z=1.6;}   // sweat pores sit along the ridges
 }
 
 // ---- 1: one hair: a column of overlapping cuticle scales ------------------------------------------------
