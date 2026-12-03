@@ -33,7 +33,7 @@
       "scale": "the frame is 250 micrometres tall",
       "note": "A hundred times closer, a hair is a column wrapped in thin overlapping scales, laid like roof tiles. It is about the smallest thing most of us have ever seen with the naked eye.",
       "details": [
-        {"h": "Compare", "t": "Human hairs range from about 17 to 181 micrometres thick (a micrometre is a thousandth of a millimetre)."},
+        {"h": "Compare", "t": "Human hairs vary a lot: roughly 20 to 180 micrometres thick (a micrometre is a thousandth of a millimetre)."},
         {"h": "How we see it", "t": "A magnifying glass, then a light microscope: curved glass bends light so a small thing fills more of the eye."},
         {"h": "The rules here", "t": "Still classical. Light acts like rays that lenses can bend and focus."}
       ],
@@ -51,7 +51,7 @@
       "label": "observed",
       "fov": -4.6,
       "scale": "the frame is 25 micrometres tall",
-      "note": "Dimpled discs about 8 micrometres wide carry oxygen round your body. There are some 25 trillion of them: most of the cells in you. The green rods are bacteria, about 2 micrometres long. Here, light itself starts to run out of room.",
+      "note": "Dimpled discs about 8 micrometres wide carry oxygen round your body. A reference adult of 70 kg has some 25 trillion of them: most of the body's cells. The green rods are bacteria, about 2 micrometres long. Here, light itself starts to run out of room.",
       "details": [
         {"h": "Compare", "t": "Red blood cell: about 7.8 µm across. E. coli bacterium: about 2 µm long and 1 µm wide."},
         {"h": "How we see it", "t": "A light microscope. Ernst Abbe showed in 1873 that it cannot separate details much finer than about 0.2 µm: half the wavelength of light."},
@@ -155,7 +155,7 @@
       "details": [
         {"h": "In plain terms", "t": "The wave never stops dead at a wall; it fades inside it. If the wall is thin, a little of the wave reaches the far side, and so, sometimes, does the particle."},
         {"h": "Where it shows up", "t": "Alpha decay (Gamow, 1928) and the scanning tunnelling microscope. In 2025 a Nobel Prize went to tunnelling in an electric circuit big enough to hold."},
-        {"h": "The rules here", "t": "We never catch the particle inside the barrier; we count how often it appears beyond. The odds fall steeply as the wall gets thicker."}
+        {"h": "The rules here", "t": "Here we don't watch it cross; we count how often it appears beyond. The odds fall steeply as the wall gets thicker."}
       ],
       "drawn": "the share that gets through is exaggerated, so it can be seen.",
       "sources": ["gamow-1928", "nobel-1986-phys", "nobel-2025-phys"],
@@ -171,10 +171,10 @@
       "label": "observed",
       "fov": -9.5,
       "scale": "the rulebook: entanglement",
-      "note": "Make two particles together and send them apart. Neither has a definite spin of its own; they share one state between them. Measure one, and the other's result is fixed to match, however far away it is. Experiments rule out the idea that they carried hidden instructions all along.",
+      "note": "Make two particles together and send them apart. Neither has a definite spin of its own; they share one state between them. Measure one, and the other's result is fixed to match, however far away it is. Experiments rule out the idea that each carried its own local hidden instructions, set when they parted.",
       "details": [
         {"h": "In plain terms", "t": "Like two coins that always land opposite, though neither was heads or tails until one was looked at. It cannot send a message: each side alone sees random results."},
-        {"h": "How we see it", "t": "Measure many pairs along chosen directions and compare the tallies. The correlations beat what any pre-set instructions could give (Bell's inequality; Nobel Prize 2022)."},
+        {"h": "How we see it", "t": "Measure many pairs along chosen directions and compare the tallies. The correlations beat what any pre-set local instructions could give (Bell's inequality; Nobel Prize 2022)."},
         {"h": "Compare", "t": "Entangled photons from the Micius satellite stayed linked between ground stations 1,200 km apart (2017)."}
       ],
       "drawn": "gold and violet stand for the two spin results; which side gets which is random each round.",
@@ -231,7 +231,7 @@
       "label": "model",
       "fov": -18.5,
       "scale": "below a billionth of a billionth of a metre",
-      "note": "Quarks and electrons show no size at all: no experiment has found one. In our best theory, every particle is a ripple in a field that fills all of space: a field for electrons, one for each kind of quark, one for light. A ripple in one field can hand its energy to another.",
+      "note": "Quarks and electrons have no measured size: experiments set only upper limits, far smaller than a proton. In our best theory, every particle is a ripple in a field that fills all of space: a field for electrons, one for each kind of quark, one for light. A ripple in one field can hand its energy to another.",
       "details": [
         {"h": "Compare", "t": "Quark radius: below about 0.43 × 10⁻¹⁸ m (ZEUS, 2016). The Higgs field was found through its ripple, the Higgs boson, in 2012."},
         {"h": "How we see it", "t": "Colliders. Higher energy means a shorter wavelength and a finer probe: the electron microscope's trick, scaled up enormously."},
