@@ -26,6 +26,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#o{pointer-events:none;z-index:1}
 canvas:active{cursor:grabbing}
 .shade{text-shadow:0 0 2px rgba(3,4,10,.95),0 0 8px rgba(3,4,10,.85),0 1px 20px rgba(3,4,10,.7)}
 .mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:var(--dim);pointer-events:none;z-index:2}
@@ -104,6 +105,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 </style>
 </head>
 <body>
+<canvas id="o" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="A particle field that dives from your fingertip down to the Planck length"></canvas>
 <div class="mark shade"><span><b>Quantum Verse</b></span><span id="ver">prototype 1.0</span></div>
 <div class="readout shade" aria-live="off"><span id="size"></span><span id="pow"></span><span id="rate"></span></div>
@@ -792,6 +794,47 @@ canvas.addEventListener("pointerup",function(){drag=null;});
 
 function camAt(i){var c=ST[i].camera||{};return {dist:c.dist||3.4,yaw:c.yaw||0,pitch:c.pitch||0,spin:c.spin===undefined?.03:c.spin};}
 
+// Powers-of-ten frames: before and during a dive, squares mark each power of ten between here and the
+// next stage, centred on the point we dive into. The last one is exactly the next stage's frame.
+var ov=el("o"),oc=ov.getContext("2d"),frameA=0;
+function frames(i,k,a,b,eye,pm,z){
+  var W=canvas.width,H=canvas.height;
+  if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H;}
+  oc.clearRect(0,0,W,H);
+  var zoomNext=i<ST.length-1&&a.transition.type==="zoom";
+  // at rest, only the next stage's frame shows, faintly: where the dive will go
+  var resting=k===0&&leaveT<0,want=!zoomNext?0:(z||k===0&&leaveT>=0)?1:resting?.45:0;
+  if(z)want*=1-ease((k-.86)/.12);
+  frameA+=(want-frameA)*Math.min(1,.12+(want>frameA?.08:.25));
+  if(frameA<.01||!zoomNext)return;
+  var d=(a.fov-b.fov)*LN10,lz=z?z.lz:0,c=z?z.shift:(a.transition.aim||[0,0,0]);
+  var V=look(eye),R=[V[0],V[4],V[8]],Up=[V[1],V[5],V[9]];
+  function proj(p){var x=0,y=0,w=0,v=[0,0,0,1];
+    for(var r=0;r<4;r++)v[r]=V[r]*p[0]+V[4+r]*p[1]+V[8+r]*p[2]+V[12+r];
+    x=pm[0]*v[0]+pm[4]*v[1]+pm[8]*v[2]+pm[12]*v[3];y=pm[1]*v[0]+pm[5]*v[1]+pm[9]*v[2]+pm[13]*v[3];w=pm[3]*v[0]+pm[7]*v[1]+pm[11]*v[2]+pm[15]*v[3];
+    return w>.01?[(x/w*.5+.5)*W,(.5-y/w*.5)*H]:null;}
+  var cb=camAt(i+1),hB=2*cb.dist*Math.tan(.435);
+  var lo=Math.ceil(b.fov-1e-6),hi=Math.floor(a.fov+1e-6),list=[];
+  for(var p=lo;p<=hi;p++)if(Math.abs(p-b.fov)>.08&&Math.abs(p-a.fov)>.08)list.push([p,fmtSize(p)]);
+  list.push([b.fov,b.title.split(/[:(]/)[0].trim()]);
+  var dpr=W/canvas.clientWidth;
+  oc.lineWidth=1.2*dpr;oc.font=(11*dpr)+"px system-ui,sans-serif";oc.textBaseline="bottom";
+  if(resting&&frameA<.5)list=list.slice(-1);
+  list.forEach(function(q){
+    var half=.5*hB*Math.pow(10,q[0]-b.fov)*Math.exp(lz-d),pts=[];
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){
+      pts.push(proj([c[0]+(R[0]*s[0]+Up[0]*s[1])*half,c[1]+(R[1]*s[0]+Up[1]*s[1])*half,c[2]+(R[2]*s[0]+Up[2]*s[1])*half]));});
+    if(pts.some(function(x){return !x;}))return;
+    var hpx=Math.abs(pts[2][1]-pts[0][1]),target=q[0]===b.fov;
+    var al=frameA*ease((hpx-6*dpr)/(24*dpr))*(1-ease((hpx-.9*H)/(.9*H)));
+    if(al<.01)return;
+    oc.strokeStyle="rgba("+(target?"255,214,140,":"190,210,255,")+(al*(target?.9:.5))+")";
+    oc.beginPath();oc.moveTo(pts[0][0],pts[0][1]);for(var m=1;m<4;m++)oc.lineTo(pts[m][0],pts[m][1]);oc.closePath();oc.stroke();
+    if(hpx>18*dpr){oc.fillStyle=oc.strokeStyle;var tx=Math.min(pts[3][0],pts[2][0]),ty=Math.min(pts[3][1],pts[2][1]);
+      oc.fillText(q[1],tx+2*dpr,ty-3*dpr);}
+  });
+}
+
 var liftS=0,t0=performance.now(),last=t0,fixedT=QS.has("time")?+QS.get("time"):null;
 function frame(now){
   var dt=Math.min(.1,(now-last)/1000);last=now;
@@ -819,17 +862,21 @@ function frame(now){
     gl.uniform3fv(U.uAim,aim);gl.uniform3fv(U.uShift,shift);gl.uniform1f(U.uAlpha,alpha*al);
     gl.drawArrays(gl.POINTS,0,N);
   }
-  var Z0=[0,0,0];
+  var Z0=[0,0,0],shiftNow=null;
   if(k===0||i>=ST.length-1){pass(i,i,0,1,Z0,Z0,1);}
   else if(a.transition.type==="morph"){pass(i,i+1,ease(k),1,Z0,Z0,1);}
   else{
     // zoom by d e-folds towards aim: scene A flies past, scene B grows out of the aim point
     var d=(a.fov-b.fov)*LN10,gk=glide(k),lz=d*gk,aim=a.transition.aim||Z0,e=ease(gk*1.15);
-    var shift=[aim[0]*(1-e),aim[1]*(1-e),aim[2]*(1-e)];
-    var fa=1-ease((gk-.05)/.45),fb=ease((gk-.15)/.5);
+    var shift=[aim[0]*(1-e),aim[1]*(1-e),aim[2]*(1-e)];shiftNow=shift;
+    // the next scene is there from the start, at its true size: a speck at the aim that grows to fill
+    // the frame. It fades in only while it is too small to see, and the scene we leave fades once the
+    // next one covers about half the screen.
+    var lf=lz-d,fa=1-ease((lf+.9)/.8),fb=ease((lf+5.)/1.6);
     if(fa>0)pass(i,i,0,Math.exp(lz),aim,shift,fa);
     if(fb>0)pass(i+1,i+1,0,Math.exp(lz-d),Z0,shift,fb);
   }
+  frames(i,k,a,b,eye,pm,(k>0&&a.transition.type==="zoom")?{lz:a.transition?(a.fov-b.fov)*LN10*glide(k):0,shift:shiftNow}:null);
   // text: shown while resting on a stage, hidden while moving
   if(k===0){if(leaveT<0)showText(i);}else if(k>.985){}else hideText();
   if(document.activeElement!==slider)slider.value=T;
