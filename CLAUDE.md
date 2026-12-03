@@ -10,6 +10,7 @@
 - The atom samples hydrogen orbitals exactly (gamma-distributed radii, rejection-sampled angles); keep the sampling honest if you change it.
 - Sound: one voice per stage from its `voice` record in the Atlas (`audio.js`). Modulate amplitude only, never filter frequencies at audio rate; schedule bells ahead of the audio clock.
 - To look at a stage, serve the folder (`npm run serve`) and screenshot `index.html?time=7#<id>` in headless Chrome with SwiftShader (`?time` freezes the animation clock); `file://` cannot load the Atlas.
+- Film: `tools/film.mjs` renders the journey frame by frame on a virtual clock and the soundtrack offline (`tools/film-audio.html`, via `SND.attach` and `SND.fade`), then joins them; it serves the folder to Chrome itself. The `Film` workflow runs it on GitHub and keeps the MP4 as a run artifact. Check a move with a short part-film (`--from 1 --to 2 --width 640 --height 360 --fps 15`).
 - Also published as a claude.ai artifact (https://claude.ai/artifact/Lon9Gy1FYH6uv8qybZxrfW). Republish `index.html` (without its doctype, html, head and body tags, which the host adds) with `audio.js` and `data/*.json` together. It is private (owner only).
 
 ## Commits

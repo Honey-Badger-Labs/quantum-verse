@@ -11,9 +11,9 @@ function impulse(sec,decay){
   for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay);}
   return b;
 }
-function init(){
-  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
-  ctx=new AC({latencyHint:0.2});
+function init(given){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!given&&!AC)return false;
+  ctx=given||new AC({latencyHint:0.2});
   master=ctx.createGain();master.gain.value=0;
   var comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
   master.connect(comp);comp.connect(ctx.destination);
@@ -77,6 +77,9 @@ SND.toggle=function(){
   return on;
 };
 SND.isOn=function(){return on;};
+// for films: build the soundtrack on a given (offline) context, then fade it in or out over secs
+SND.attach=function(c){init(c);return SND;};
+SND.fade=function(up,secs){on=up;master.gain.setTargetAtTime(up?.9:0,ctx.currentTime,(secs||1.5)/3);};
 // T is the journey position: whole numbers rest on a stage, fractions are moves between two
 SND.update=function(T,moving){
   if(!ctx||!ST.length)return;
