@@ -870,7 +870,8 @@ function frame(now){
   gl.uniform1f(U.uTime,time);gl.uniform1f(U.uN,N);
   var px=canvas.height*.0062*Math.sqrt(120000/N);
   gl.uniform1f(U.uPx,px);
-  var alpha=.33*Math.min(1.6,120000/N)*(asp<1?1.25:1);
+  // laptops and desktops get more light per particle than they used to; phones (which looked right) keep theirs
+  var alpha=.33*Math.min(1.6,120000/N)*(asp<1?1.25:1.6);
   gl.clearColor(.012,.016,.04,1);gl.clear(gl.COLOR_BUFFER_BIT);
   function pass(sa,sb,mix,scale,aim,shift,al){
     gl.uniform1i(U.uSA,sa);gl.uniform1i(U.uSB,sb);gl.uniform1f(U.uMix,mix);gl.uniform1f(U.uScale,scale);
