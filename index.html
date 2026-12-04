@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Verse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2303040a%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%2713%27 ry=%275%27 fill=%27none%27 stroke=%27%2368e0ff%27 stroke-width=%271.5%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%275%27 ry=%2713%27 fill=%27none%27 stroke=%27%23ff6fd0%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%272.5%27 fill=%27%23ffd27a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Full-bleed particle canvas, a scale ruler on the right, one instrument strip at the bottom. Dark by choice. */
+  color-scheme: dark;
+  --void:#03040a;
+  --ink:#ece8df;
+  --dim:#9693a6;
+  --line:rgba(236,232,223,.16);
+  --accent:#68e0ff;
+  --observed:#7fd6ff;
+  --model:#f2a55c;
+  --art:#e07bd0;
+  --display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#o{pointer-events:none;z-index:1}
+canvas:active{cursor:grabbing}
+.shade{text-shadow:0 0 2px rgba(3,4,10,.95),0 0 8px rgba(3,4,10,.85),0 1px 20px rgba(3,4,10,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500}
+.mark::before{content:"";position:fixed;left:0;top:0;width:100%;height:170px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 520px 170px at 0 0,rgba(3,4,10,.8) 0%,rgba(3,4,10,.6) 40%,rgba(3,4,10,.25) 72%,rgba(3,4,10,0) 100%)}
+/* the scale readout: how tall the frame is right now, and how fast it is shrinking */
+.readout{position:fixed;top:36px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2}
+#size{font-size:13px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#pow{font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+#rate{color:#a9a9bd;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+/* the ruler: every power of ten from a metre down to the Planck length, with real things placed on it */
+.ruler{position:fixed;right:16px;top:64px;bottom:250px;width:170px;pointer-events:none;z-index:2;font-size:9.5px;letter-spacing:.04em}
+.ruler .axis{position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--line)}
+.ruler .tk{position:absolute;right:0;width:6px;height:1px;background:var(--line)}
+.ruler .tl{position:absolute;right:10px;transform:translateY(-50%);color:#6f6c80;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ruler .ex{position:absolute;right:58px;transform:translateY(-50%);color:var(--dim);white-space:nowrap;transition:color .6s}
+.ruler .ex::after{content:"";position:absolute;right:-48px;top:50%;width:44px;height:1px;background:rgba(236,232,223,.08)}
+.ruler .ex.near{color:var(--ink)}
+.ruler .gap{position:absolute;right:-4px;width:9px;height:6px;border-top:1px solid var(--dim);border-bottom:1px solid var(--dim);transform:translateY(-50%) skewY(-30deg);background:var(--void)}
+.ruler .gapl{position:absolute;right:14px;transform:translateY(-50%);color:#6f6c80;font-style:italic;white-space:nowrap}
+#marker{position:absolute;right:-5px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);transform:translateY(-50%)}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:80px 16px 16px;z-index:3;
+  background:linear-gradient(to top,rgba(3,4,10,.96) 0%,rgba(3,4,10,.92) 30%,rgba(3,4,10,.78) 55%,rgba(3,4,10,.4) 80%,rgba(3,4,10,0) 100%)}
+.read{text-shadow:0 0 2px rgba(3,4,10,.95),0 0 10px rgba(3,4,10,.9)}
+/* big screens: the text grows with them, so it stays readable at 1080p and above */
+@media (min-width:1600px) and (min-height:900px){.hud,.readout,.mark,.ruler{zoom:1.3}}
+.inner{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:6px;transition:opacity .9s ease,filter .9s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 7px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.chip.observed{color:var(--observed)}
+.chip.model{color:var(--model)}
+.chip.art{color:var(--art)}
+.meta{color:var(--dim)}
+.meta span{color:var(--ink)}
+.note{margin:0;max-width:74ch;color:#c9c5d3;font-size:12.5px}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 22px;margin:2px 0 0}
+.details div{min-width:0}
+.details h2{margin:0 0 2px;font:500 9.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.details p{margin:0;color:var(--dim);font-size:11px}
+.drawn{margin:0;color:#7d7a8e;font-size:10.5px;font-style:italic}
+.src{margin:0;font-size:10px;letter-spacing:.03em;color:#7d7a8e}
+.src a{color:#7d7a8e;text-decoration:underline;text-underline-offset:2px}
+.src a:hover{color:var(--accent)}
+.ctl{display:flex;align-items:center;gap:12px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:9px 12px;min-width:68px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.track{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-9px;box-shadow:0 0 18px rgba(104,224,255,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 18px rgba(104,224,255,.7)}
+.ticks{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.ticks i{font-style:normal;cursor:pointer;pointer-events:auto}
+.ticks i:hover{color:var(--accent)}
+.fail{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:9}
+#info{display:none}
+@media (max-width:1100px){.ruler{display:none}}
+@media (max-width:900px){.details{grid-template-columns:1fr}.ticks i:nth-child(even){display:none}}
+/* phones: the picture first. Heading, label and scale only; Info opens the rest */
+@media (max-width:600px){
+  #q{display:none}
+  #info{display:inline-block}
+  .read:not(.open) .note,.read:not(.open) .details,.read:not(.open) .drawn,.read:not(.open) .src{display:none}
+  .read.open{max-height:52vh;overflow:auto}
+  h1{font-size:24px}
+  button{min-width:54px;padding:9px 8px}
+  .ctl{gap:8px}
+  .hud{padding-top:30px}
+  .ticks i:not(:first-child):not(:last-child){display:none}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .3s!important;filter:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<canvas id="o" aria-hidden="true"></canvas>
+<canvas id="c" aria-label="A particle field that dives from your fingertip down to the Planck length"></canvas>
+<div class="mark shade"><span><b>Quantum Verse</b></span><span id="ver">1.0</span></div>
+<div class="readout shade" aria-live="off"><span id="size"></span><span id="pow"></span><span id="rate"></span></div>
+<div class="ruler shade" id="ruler" aria-hidden="true"><div class="axis"></div><div id="marker"></div></div>
+
+<div class="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title">Quantum Verse</h1><span class="chip observed" id="chip">Observed</span></div>
+      <div class="meta row"><span id="scale"></span></div>
+      <p class="note" id="note">Loading the Atlas.</p>
+      <div class="details" id="details"></div>
+      <p class="drawn" id="drawn"></p>
+      <p class="src" id="src"></p>
+    </div>
+    <div class="ctl">
+      <button id="play" type="button">Play</button>
+      <div class="track">
+        <input id="t" type="range" min="0" max="12" step="0.001" value="0" aria-label="Position in the journey">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <button id="snd" type="button" aria-pressed="false" title="Sound (M)">Sound</button>
+      <button id="info" type="button" aria-pressed="false" title="Show or hide the stage notes">Info</button>
+      <button id="q" type="button" title="Particle count">120k</button>
+    </div>
+  </div>
+</div>
+<div class="fail" id="fail">This prototype needs WebGL2. Open it in a current version of Chrome, Safari, Edge or Firefox.</div>
+
+<script src="audio.js"></script>
+<script>
+(function(){
+"use strict";
+
+// Every stage is one shape function in the vertex shader. The page draws at most two shapes per particle:
+// a morph blends shape A into shape B; a zoom draws scene A (flying past) and scene B (growing from the
+// point we aim at) as two passes, so each pass still evaluates one or two shapes.
+var SHAPE_COUNT=13;
+
+var VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aSeed;
+uniform int uSA,uSB;
+uniform float uMix,uTime,uPx,uAlpha,uScale,uN;
+uniform vec3 uAim,uShift;
+uniform mat4 uView,uProj;
+out vec3 vCol;
+out float vA;
+const float PI=3.14159265,TAU=6.2831853;
+vec4 s; vec3 P,C; float A,Z,t;
+uint VID;
+uint ih(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}
+float rnd(uint k){return float(ih(VID^ih(k*0x9e3779b9u+0x85ebca6bu))>>8u)/16777216.;}
+float hf(float n,float k){return float(ih(uint(int(n))*0x27d4eb2du^ih(uint(int(k))+0x165667b1u))>>8u)/16777216.;}
+mat2 rot(float a){float c=cos(a),q=sin(a);return mat2(c,-q,q,c);}
+float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+vec3 pal(float x){return .5+.5*cos(TAU*(x+vec3(0.,.33,.67)));}
+vec3 sph(float u,float v){float z=2.*u-1.,r=sqrt(max(1.-z*z,0.)),f=TAU*v;return vec3(r*cos(f),r*sin(f),z);}
+vec3 fib(float i,float n){float z=1.-2.*(i+.5)/n,r=sqrt(max(1.-z*z,0.)),f=i*2.39996323;return vec3(r*cos(f),r*sin(f),z);}
+vec3 gauss3(uint k){
+  float r1=sqrt(-2.*log(max(rnd(k),1e-7))),r2=sqrt(-2.*log(max(rnd(k+2u),1e-7)));
+  float a=TAU*rnd(k+1u),b=TAU*rnd(k+3u);
+  return vec3(r1*cos(a),r1*sin(a),r2*cos(b));
+}
+vec3 rotAxis(vec3 p,vec3 ax,float a){return p*cos(a)+cross(ax,p)*sin(a)+ax*dot(ax,p)*(1.-cos(a));}
+// sum of k exponentials: a gamma(k) variate, used to sample the hydrogen orbitals' radial densities exactly
+float gam(int k,uint off){float p=0.;for(int i=0;i<7;i++){if(i<k)p-=log(max(rnd(off+uint(i)),1e-7));}return p;}
+
+// ---- 0: a fingertip: a loop fingerprint, ridges recurving round a core above arches, meeting at a delta --
+// ridge phase: whole numbers are ridge crests. A loop (U-shaped ridges opening down and sweeping left) blends
+// into arches across the lower pad; slow wobbles keep the ridges from looking machined.
+float ridgeF(vec2 p){
+  vec2 c=vec2(.06,.22),d=p-c;
+  float leg=min(d.y,0.);
+  vec2 dl=vec2(d.x+.55*leg*leg*1.6+.25*leg,max(d.y,0.)*.82);
+  float loopF=length(dl);
+  float archF=(c.y-.18-p.y)+.22*exp(-p.x*p.x*2.2)-.05*p.x;
+  float w=smoothstep(-.18,-.5,d.y-.25*abs(d.x));
+  float ph=mix(loopF,archF+.3,w);
+  ph+=.012*sin(p.x*9.+p.y*5.)+.008*sin(p.y*13.-p.x*7.+1.7);
+  return ph/.05;
+}
+void finger(){
+  // start anywhere on the pad, then slide onto the nearest ridge crest (two Newton steps on the phase)
+  float a=s.y*TAU,r=sqrt(rnd(23u));
+  vec2 q=vec2(cos(a)*.74,sin(a)*.98)*r;
+  for(int i=0;i<2;i++){
+    const float e=.003;
+    float f=ridgeF(q);
+    vec2 g=vec2(ridgeF(q+vec2(e,0.))-ridgeF(q-vec2(e,0.)),ridgeF(q+vec2(0.,e))-ridgeF(q-vec2(0.,e)))/(2.*e);
+    q-=(f-floor(f+.5))*g/max(dot(g,g),1e-4);
+  }
+  float f=ridgeF(q),n=floor(f+.5);
+  // ridge endings and short breaks: real ridges stop, start and fork
+  float brk=sin(q.x*31.+n*1.7)*sin(q.y*27.-n*2.3)+.5*sin(q.x*57.-q.y*49.+n);
+  bool gap=brk>1.05;
+  vec2 qe=q/vec2(.74,.98);
+  float e2=dot(qe,qe);
+  bool on=e2<1.&&!gap;
+  if(e2>=1.){q=vec2(cos(a)*.74,sin(a)*.98)*r;e2=r*r;}
+  q+=normalize(vec2(-1.,1.))*(s.z-.5)*.006;
+  float z=sqrt(max(1.-e2,0.))*.45;
+  P=vec3(q,z);
+  P.yz=rot(-.3)*P.yz;
+  P*=.78;
+  float hue=fract(n*.035-t*.05);
+  vec3 skin=vec3(1.,.6,.48);
+  C=on?mix(skin,pal(hue)*1.1,.45):skin*.5;
+  A=on?.9*(.4+.6*z/.45)*smoothstep(1.,.93,e2):.06;
+  if(on&&s.w<.025){C=vec3(1.,.95,.75);A=1.4;Z=1.6;}   // sweat pores sit along the ridges
+}
+
+// ---- 1: one hair: a column of overlapping cuticle scales ------------------------------------------------
+void hair(){
+  // particles crowd towards each scale's free edge, so the overlapping tiles show as bright rims
+  float sc=.12,R=.45;
+  float n=floor(s.x*48.)-24.;
+  float u=1.-pow(rnd(21u),2.2);
+  float th=s.y*TAU+t*.12;
+  float wob=.045*sin(th*3.+n*7.1)+.02*sin(th*7.+n*3.3);
+  float x=(n+u)*sc+wob;
+  float inner=step(.88,s.w);
+  float r=inner>.5?R*sqrt(s.z)*.9:R*(1.+.05*u);
+  P=vec3(x,r*cos(th),r*sin(th));
+  float edge=exp(-(1.-u)*9.);
+  vec3 base=vec3(.8,.5,.25);
+  C=inner>.5?vec3(.55,.32,.16):mix(base,pal(th/TAU+x*.08-t*.03)*1.2,.3+.6*edge);
+  A=inner>.5?.2:(.25+1.6*edge)*(.55+.45*abs(sin(th)));
+  A*=smoothstep(2.9,2.2,abs(x));
+  P.xy=rot(.22)*P.xy;
+  P.xz=rot(-.3)*P.xz;
+}
+
+// ---- 2: red blood cells (Evans and Fung's biconcave profile) and three bacteria ------------------------
+void cells(){
+  float ci=floor(s.x*11.);
+  if(ci<10.){
+    vec3 c=vec3(hf(ci,1.)*2.-1.,hf(ci,2.)*2.-1.,hf(ci,3.)*2.-1.)*vec3(1.7,1.05,.9);
+    if(length(c.xy)<.55)c.xy+=normalize(c.xy+.01)*.6;
+    c+=.08*vec3(sin(t*.21+ci),sin(t*.17+ci*2.),sin(t*.13+ci*3.));
+    float rho=sqrt(s.y),th=s.z*TAU,r2=rho*rho;
+    float T=sqrt(max(1.-r2,0.))*(.0518+2.0026*r2/4.-4.491*r2*r2/16.);
+    vec3 p=vec3(rho*cos(th)*.5,(s.w<.5?1.:-1.)*T,rho*sin(th)*.5);
+    vec3 ax=normalize(vec3(hf(ci,4.)-.5,hf(ci,5.)-.5,hf(ci,6.)-.5)+.001);
+    p=rotAxis(p,ax,hf(ci,7.)*TAU+t*(.08+.1*hf(ci,8.)));
+    P=c+p;
+    C=mix(vec3(.95,.08,.18),vec3(1.,.35,.55),smoothstep(.4,.9,rho))+pal(ci*.13+t*.02)*.15;
+    A=.55+.5*smoothstep(.5,.85,rho);
+  }else{
+    float b=floor(s.y*3.);
+    vec3 c=vec3(hf(b,11.)*2.-1.,hf(b,12.)*2.-1.,hf(b,13.)*.6-.3)*vec3(1.2,.8,.5)+vec3(.2,-.1,.3);
+    vec3 ax=normalize(vec3(hf(b,14.)-.5,hf(b,15.)-.5,hf(b,16.)-.5)+.001);
+    // a capsule 2 micrometres long and 1 wide (one scene unit is 7.8 micrometres)
+    float L=.13,R=.064,u=s.z*2.-1.,th=s.w*TAU*7.;
+    vec3 p=vec3(u*L,R*cos(th),R*sin(th));
+    if(abs(u)>.75){float k=(abs(u)-.75)/.25;p.x=sign(u)*(L*.75+R*k*.9);p.yz*=sqrt(max(1.-k*k,0.));}
+    vec3 up=abs(ax.y)<.9?vec3(0,1,0):vec3(1,0,0);
+    vec3 e1=ax,e2=normalize(cross(ax,up)),e3=cross(e1,e2);
+    P=c+e1*p.x+e2*p.y+e3*p.z+vec3(.05*sin(t*.3+b),.04*cos(t*.25+b),0.);
+    C=vec3(.3,1.,.6);A=.9;
+  }
+}
+
+// ---- 3: a coronavirus particle, with the waves of visible light that are too long to show it ----------
+void virus(){
+  float k=s.x;
+  float R=.64;
+  if(k<.5){
+    vec3 d=sph(s.y,s.z);
+    float bump=.025*sin(d.x*19.+t)*sin(d.y*17.)*sin(d.z*21.-t*.7);
+    P=d*(R+bump);
+    C=mix(vec3(.2,.75,.85),pal(d.y*.3+t*.03),.25);A=.5;
+  }else if(k<.8){
+    float j=floor(s.y*30.);
+    vec3 d=fib(j,30.);
+    float u=s.z;
+    vec3 side=normalize(cross(d,vec3(.3,.8,.5)));
+    vec3 side2=cross(d,side);
+    float rad=u<.6?.016:.065*sin(PI*min((u-.6)/.4,1.))+.01;
+    float a=s.w*TAU;
+    P=d*(R+u*.27)+(side*cos(a)+side2*sin(a))*rad;
+    C=mix(vec3(1.,.45,.35),vec3(1.,.8,.45),u);A=.75+.5*step(.6,u);
+  }else if(k<.84){
+    float u=s.y*TAU*3.;
+    P=.4*vec3(sin(u)+.5*sin(2.*u+1.),cos(u)-.5*cos(2.*u),.5*sin(3.*u))*.8+gauss3(5u)*.02;
+    C=vec3(1.,.9,.4);A=.6;
+  }else{
+    // violet, green and red light: 400, 550 and 700 nm (one unit is 78 nm)
+    float w=floor(s.y*3.);
+    float lam=w<1.?5.13:w<2.?7.05:8.97;
+    float x=(s.z*2.-1.)*4.;
+    vec3 col=w<1.?vec3(.55,.3,1.):w<2.?vec3(.3,1.,.4):vec3(1.,.25,.2);
+    P=vec3(x,.9*sin(TAU*x/lam-t*.8)-.2+w*.05,-1.2-w*.35)+gauss3(9u)*.012;
+    C=col;A=.5;
+  }
+}
+
+// ---- 4: DNA, two backbones and the base pairs between them --------------------------------------------
+void dna(){
+  // one unit is 1.56 nm: radius 0.64 (2 nm wide), 2.18 units per turn (3.4 nm), 0.218 per base pair
+  float x=(s.x*2.-1.)*3.2;
+  float pitch=2.18,R=.64;
+  float ph=TAU*x/pitch+t*.25;
+  float k=s.y;
+  if(k<.55){
+    float strand=step(.5,s.z);
+    float a=ph+strand*2.4;
+    P=vec3(x,R*cos(a),R*sin(a))+gauss3(3u)*.035;
+    float bead=exp(-pow(fract(x/.218)-.5,2.)*40.);
+    C=strand>.5?vec3(1.,.75,.35):vec3(.65,.45,1.);A=.5+.6*bead;
+  }else if(k<.93){
+    float b=floor(x/.218);
+    float xb=(b+.5)*.218;
+    float a=TAU*xb/pitch+t*.25;
+    vec3 p1=vec3(xb,R*.88*cos(a),R*.88*sin(a)),p2=vec3(xb,R*.88*cos(a+2.4),R*.88*sin(a+2.4));
+    float u=s.z;
+    P=mix(p1,p2,u)+gauss3(7u)*.012;
+    float ty=floor(hf(b+40.,3.)*4.);
+    vec3 c1=ty<1.?vec3(.2,1.,.6):ty<2.?vec3(1.,.3,.4):ty<3.?vec3(.3,.6,1.):vec3(1.,.85,.25);
+    vec3 c2=ty<1.?vec3(1.,.3,.4):ty<2.?vec3(.2,1.,.6):ty<3.?vec3(1.,.85,.25):vec3(.3,.6,1.);
+    C=u<.5?c1:c2;
+    A=.55*smoothstep(.0,.06,abs(u-.5))+.25;
+  }else{
+    P=vec3(x,0.,0.)+gauss3(11u)*.45;
+    C=pal(x*.1+t*.04)*.6;A=.08;
+  }
+  A*=smoothstep(3.2,2.4,abs(x));
+  P.xy=rot(.5)*P.xy;
+  P.yz=rot(.35)*P.yz;
+}
+
+// ---- 5: a hydrogen atom: the electron's cloud sampled from four real orbitals ---------------------------
+vec4 orbital(float o){
+  // returns position (in Bohr radii, before scaling) and the sign of the wavefunction
+  float r,u,ph=TAU*rnd(31u),sg=1.;
+  if(o<.5){r=gam(3,40u)*.5;u=rnd(32u)*2.-1.;}
+  else if(o<1.5){r=gam(5,40u);float q=rnd(33u)*2.-1.;u=sign(q)*pow(abs(q),1./3.);sg=sign(u);}
+  else{
+    r=gam(7,40u)*1.5;u=2.;
+    for(int i=0;i<28;i++){
+      float uu=rnd(50u+uint(i)*2u)*2.-1.,pp=TAU*rnd(51u+uint(i)*2u),acc=rnd(110u+uint(i));
+      float w=o<2.5?pow(3.*uu*uu-1.,2.)/4.:pow((1.-uu*uu)*sin(2.*pp),2.);
+      if(acc<w&&u>1.5){u=uu;ph=o<2.5?ph:pp;}
+    }
+    if(u>1.5){A=0.;u=0.;}
+    sg=o<2.5?sign(3.*u*u-1.):sign(sin(2.*ph));
+  }
+  float sn=sqrt(max(1.-u*u,0.));
+  float sc=o<.5?.42:o<1.5?.13:.062;
+  return vec4(r*vec3(sn*cos(ph),u,sn*sin(ph))*sc,sg);
+}
+void atom(){
+  if(s.x<.004){P=gauss3(3u)*.008;C=vec3(1.,.85,.5);A=1.;Z=1.;return;}
+  A=1.;float cyc=t/10.,i=floor(cyc),f=fract(cyc);
+  vec4 a=orbital(mod(i+1.,4.)),b=orbital(mod(i+2.,4.));
+  float m=ease((f-.72)/.28);
+  vec3 p=mix(a.xyz,b.xyz,m);
+  float sg=mix(a.w,b.w,m);
+  P=p;
+  C=sg>0.?vec3(.3,.85,1.):vec3(1.,.35,.8);
+  C=mix(C,pal(length(p)*.6-t*.05),.18);
+  A=(.9+.2*exp(-length(p)*3.))*min(A,1.);
+}
+
+// ---- 6: two slits: each electron goes through as a wave and lands as a dot --------------------------
+void slits0(){
+  float k=s.x;
+  const float d=.36,a=.07,lL=.108,xb=-.6,xs=1.4;
+  if(k<.12){
+    float y=(s.y*2.-1.)*1.1,z=(s.z*2.-1.)*.75;
+    if(abs(abs(y)-d*.5)<a*.5)y=sign(y)*(d*.5+a*.5+.02+s.w*.08);
+    P=vec3(xb,y,z);C=vec3(.35,.45,.8);A=.55;
+  }else if(k<.18){
+    P=vec3(xs+.01,(s.y*2.-1.)*1.15,(s.z*2.-1.)*.75);C=vec3(.5,.5,.7);A=.06;
+  }else if(k<.65){
+    // where electrons land: the two-slit intensity, cos^2 fringes inside a single-slit envelope
+    float y=0.;
+    for(int i=0;i<12;i++){
+      float yy=(rnd(60u+uint(i))*2.-1.)*1.1;
+      float bb=PI*a*yy/lL,sinc=abs(bb)<1e-4?1.:sin(bb)/bb;
+      float I=pow(cos(PI*d*yy/lL),2.)*sinc*sinc;
+      if(rnd(80u+uint(i))<I&&y==0.)y=yy;
+    }
+    if(y==0.)y=floor(s.y*5.-2.)*lL/d;
+    float P_=24.,born=s.z*P_*.85,age=mod(t,P_)-born;
+    P=vec3(xs,y,(s.w*2.-1.)*.72);
+    C=vec3(1.,.85,.5);
+    A=age<0.?0.:(.75+2.5*exp(-age*2.))*smoothstep(P_*.98,P_*.9,mod(t,P_));
+    if(age>=0.&&age<.4)Z=2.2;
+  }else{
+    // the wave: plane crests up to the slits, then circular crests from each slit, bright where they agree
+    float lam=.2,v=.35;
+    float n=floor(s.y*12.);
+    if(s.z<.3){
+      float x=-1.9+mod(n*lam+v*t,1.3);
+      P=vec3(x,(s.w*2.-1.)*.9,(rnd(5u)*2.-1.)*.72);
+      C=vec3(.3,.7,1.);A=.7*smoothstep(-1.9,-1.6,x)*smoothstep(xb,xb-.12,x);
+    }else{
+      float sl=s.z<.65?1.:-1.;
+      float r=mod(n*lam+v*t,2.2);
+      float phi=(s.w*2.-1.)*1.45;
+      vec2 o=vec2(xb,sl*d*.5);
+      vec2 p=o+r*vec2(cos(phi),sin(phi));
+      float r2=length(p-vec2(xb,-sl*d*.5));
+      float I=pow(cos(PI*(r-r2)/lam),2.);
+      P=vec3(p,(rnd(5u)*2.-1.)*.72);
+      C=mix(vec3(.3,.6,1.),vec3(.7,.5,1.),I);
+      A=2.*I/sqrt(.4+r)*step(p.x,xs);
+    }
+  }
+}
+
+void slits(){
+  slits0();P.x+=.25;
+}
+
+// ---- 7: tunnelling: a wave packet meets a wall; most bounces back, some appears beyond --------------
+void tunnel(){
+  float k=s.x;
+  if(k<.1){P=vec3((s.y*2.-1.)*.06,(s.z*2.-1.)*.85,(s.w*2.-1.)*.85);C=vec3(1.,.4,.3);A=.6;return;}
+  float Pd=9.,ph=mod(t,Pd),xc=-2.1+.5*ph;
+  vec3 g=gauss3(13u)*vec3(.2,.3,.3);
+  float x=xc+g.x;
+  bool through=s.w<.2;
+  float a=1.;
+  if(!through){if(x>-.06)x=-.12-x;}
+  else{if(x>-.06&&x<.06)a=exp(-(x+.06)*14.);else if(x>=.06)a=.85;}
+  P=vec3(x,g.y,g.z);
+  float ripple=.5+.5*cos(TAU*(x-xc)/.16);
+  C=through&&x>.06?vec3(.6,1.,.5):vec3(.35,.8,1.);
+  A=a*(.25+.75*ripple)*1.6*smoothstep(0.,.6,ph)*smoothstep(Pd,Pd-.8,ph);
+}
+
+// ---- 8: entanglement: a pair flies apart in a shared, undecided state; one measurement settles both --
+void entangle(){
+  float k=s.x;
+  float Pd=10.,ph=mod(t,Pd)/Pd,cyc=floor(t/Pd);
+  float out_=hf(cyc,9.)<.5?1.:-1.;
+  vec3 gold=vec3(1.,.75,.25),vio=vec3(.6,.35,1.);
+  float meas=smoothstep(.6,.62,ph);
+  float fade=smoothstep(0.,.05,ph)*smoothstep(1.,.94,ph);
+  if(k<.08){
+    // the two detectors
+    float side=s.y<.5?-1.:1.;
+    float a=s.z*TAU;
+    P=vec3(side*1.6,.38*cos(a),.38*sin(a))+gauss3(3u)*.01;
+    float flash=side<0.?exp(-max(ph-.6,0.)*30.)*step(.6,ph):0.;
+    C=vec3(.8,.85,1.)+flash*2.;A=.25+flash*3.;
+  }else if(k<.13){
+    float a=s.y*TAU;
+    P=vec3(0.,.12*cos(a),.12*sin(a))*(1.+2.*fract(ph*4.));
+    C=vec3(.9,.9,1.);A=.5*(1.-fract(ph*4.))*smoothstep(.3,0.,ph);
+  }else{
+    float side=k<.565?-1.:1.;
+    float go=ease(min(ph/.55,1.));
+    vec3 c=vec3(side*(.1+1.45*go),0.,0.);
+    vec3 g=gauss3(17u)*.17;
+    g.yz=rot(t*1.5*side+s.w*3.)*g.yz;
+    P=c+g;
+    vec3 sup=mix(gold,vio,.5+.5*sin(t*4.+s.w*TAU));
+    vec3 res=(side*out_<0.)?gold:vio;
+    C=mix(sup,res,meas);
+    A=(.55+.6*meas*exp(-max(ph-.6,0.)*6.))*fade;
+  }
+}
+
+// ---- 9: the gold nucleus: 79 protons and 118 neutrons -----------------------------------------------
+void nucleus(){
+  // one unit is 7.8 fm: radius 0.9 (7 fm), nucleons about 0.11 across
+  float i=floor(s.x*197.);
+  float rr=.86*pow((i+.5)/197.,1./3.);
+  vec3 c=sph(hf(i,5.),hf(i,6.))*rr;
+  c+=.025*vec3(sin(t*2.1+i),sin(t*1.7+i*1.3),sin(t*2.4+i*.7));
+  bool pr=hf(i,2.)<79./197.;
+  float sub=floor(s.w*3.);
+  vec3 q=.035*vec3(cos(sub*2.1+t*3.+i),sin(sub*2.1+t*3.+i),sin(sub*1.3+t*2.));
+  P=c+q+gauss3(5u)*.035;
+  C=pr?vec3(1.,.38,.3):vec3(.55,.7,1.);
+  C=mix(C,pal(i*.01+t*.03),.15);
+  A=.9;
+  P.xz=rot(t*.1)*P.xz;
+}
+
+// ---- 10: inside a proton: three quarks, the gluon field between them, and a sea of pairs --------------
+vec3 quark(float j){
+  float a=t*.45+j*TAU/3.;
+  return .42*vec3(cos(a)*(1.+.15*sin(t*.7+j)),.65*sin(a)+.1*sin(t*1.1+j*2.),.3*sin(a*1.3+j));
+}
+void proton(){
+  float k=s.x;
+  vec3 q0=quark(0.),q1=quark(1.),q2=quark(2.);
+  vec3 J=(q0+q1+q2)/3.+.05*vec3(sin(t*.9),cos(t*.8),sin(t*.6));
+  float j=floor(s.y*3.);
+  vec3 qj=j<1.?q0:j<2.?q1:q2;
+  vec3 qc=j<1.?vec3(1.,.25,.25):j<2.?vec3(.25,1.,.35):vec3(.3,.45,1.);
+  if(k<.12){P=qj+gauss3(3u)*.045;C=qc*1.2;A=1.2;Z=1.2;}
+  else if(k<.42){
+    float u=s.z;
+    P=mix(qj,J,u)+gauss3(7u)*(.025+.02*u);
+    float pulse=.55+.45*sin(22.*u-7.*t+j);
+    C=mix(qc,vec3(1.,.95,.9),u*.7);A=.5*pulse+.15;
+  }else if(k<.67){
+    float p=floor(s.y*140.);
+    float ph=fract(t*.3+hf(p,1.));
+    float cy=floor(t*.3+hf(p,1.));
+    vec3 c=sph(hf(p+cy*31.,2.),hf(p+cy*31.,3.))*pow(hf(p+cy*31.,4.),.5)*.85;
+    vec3 ax=sph(hf(p,5.),hf(p,6.));
+    float side=s.z<.5?1.:-1.;
+    P=c+ax*side*.09*sin(PI*ph)+gauss3(9u)*.018;
+    C=side>0.?pal(hf(p,7.)):vec3(1.)-pal(hf(p,7.))*.7;
+    A=.7*sin(PI*ph);
+  }else{
+    vec3 d=sph(s.y,s.z);
+    float r=pow(s.w,.6)*1.05;
+    vec3 p=d*r;
+    p+=.12*vec3(sin(p.y*3.+t),sin(p.z*3.-t*.8),sin(p.x*3.+t*.6));
+    P=p;C=mix(vec3(.6,.3,1.),vec3(1.,.5,.3),.5+.5*sin(r*5.-t));A=.12;
+  }
+}
+
+// ---- 11: quantum fields: three sheets, each particle a travelling ripple --------------------------------
+float fieldH(vec2 p,float sh){
+  float h=.025*(sin(p.x*7.+t*1.3+sh)*sin(p.y*6.-t*1.1)+sin(p.x*13.-t*2.+sh*2.)*sin(p.y*11.+t*1.7)*.6);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    vec2 c=vec2(mod(t*(.25+.1*fi)+fi*1.6+sh,5.)-2.5,sin(fi*2.+sh)*.9);
+    vec2 dv=p-c;
+    float env=exp(-dot(dv,dv)*5.);
+    h+=.22*env*cos(dv.x*14.-t*5.);
+  }
+  // a ring spreading through the middle sheet: a ripple handed from one field to another
+  if(sh>.5&&sh<1.5){
+    vec2 c=vec2(mod(t*.25+1.6+0.,5.)-2.5,sin(0.)*.9);
+    float r=length(p-c),ring=mod(t*.9,3.);
+    h+=.09*exp(-pow(r-ring,2.)*30.)/(1.+ring);
+  }
+  return h;
+}
+void fields(){
+  float sh=floor(s.x*3.);
+  float side=floor(sqrt(uN/3.*1.6));
+  float j=floor(float(VID)/3.);
+  float gx=mod(j,side)/side,gz=floor(j/side)/(side/1.6);
+  vec2 p=vec2(gx*2.-1.,gz*2.-1.)*vec2(2.3,1.5)+(vec2(s.y,s.z)-.5)*.01;
+  float h=fieldH(p,sh);
+  P=vec3(p.x,(sh-1.)*.75+h,p.y);
+  vec3 col=sh<1.?vec3(.3,.8,1.):sh<2.?vec3(1.,.8,.35):vec3(1.,.35,.8);
+  C=col*(.6+5.*abs(h));A=(.5+6.*abs(h))*smoothstep(1.,.85,abs(gz*2.-1.))*smoothstep(1.,.9,abs(gx*2.-1.));
+  P.yz=rot(.15)*P.yz;
+}
+
+// ---- 12: the Planck scale: a foam of bubbles (artistic: no theory says what is here) ----------------
+void planck(){
+  float k=s.x;
+  if(k<.12){P=(vec3(s.y,s.z,s.w)*2.-1.)*vec3(2.2,1.3,1.3);C=pal(s.w+t*.1);A=.35*pow(.5+.5*sin(t*6.+s.y*40.),8.);return;}
+  float b=floor(s.y*70.);
+  float rate=.2+.25*hf(b,1.);
+  float ph=fract(t*rate+hf(b,2.)),cy=floor(t*rate+hf(b,2.));
+  vec3 c=(vec3(hf(b+cy*17.,3.),hf(b+cy*17.,4.),hf(b+cy*17.,5.))*2.-1.)*vec3(1.8,1.1,1.1);
+  float R=(.12+.3*hf(b+cy*17.,6.))*pow(sin(PI*ph),.5);
+  vec3 d=sph(s.z,s.w);
+  if(k<.3){
+    // throats joining pairs of bubbles
+    float b2=floor(hf(b+cy*17.,7.)*70.);
+    float ph2=fract(t*(.2+.25*hf(b2,1.))+hf(b2,2.)),cy2=floor(t*(.2+.25*hf(b2,1.))+hf(b2,2.));
+    vec3 c2=(vec3(hf(b2+cy2*17.,3.),hf(b2+cy2*17.,4.),hf(b2+cy2*17.,5.))*2.-1.)*vec3(1.8,1.1,1.1);
+    float u=s.z;
+    vec3 ax=c2-c;
+    vec3 up=normalize(cross(ax+.001,vec3(.2,1.,.3)));
+    vec3 up2=normalize(cross(ax,up));
+    float w=.05+.12*pow(abs(u-.5)*2.,2.);
+    float a=s.w*TAU;
+    P=mix(c,c2,u)+(up*cos(a)+up2*sin(a))*w;
+    C=pal(u+t*.07+b*.03)*1.1;A=.9*sin(PI*ph)*sin(PI*ph2)*step(length(ax),1.6);
+  }else{
+    P=c+d*R;
+    C=pal(hf(b,8.)+dot(d,vec3(.3,.2,.1))+t*.05)*1.2;A=1.3*sin(PI*ph);
+  }
+}
+
+void shape(int id){
+  P=vec3(0.);C=vec3(1.);A=1.;Z=1.;
+  if(id==0)finger();
+  else if(id==1)hair();
+  else if(id==2)cells();
+  else if(id==3)virus();
+  else if(id==4)dna();
+  else if(id==5)atom();
+  else if(id==6)slits();
+  else if(id==7)tunnel();
+  else if(id==8)entangle();
+  else if(id==9)nucleus();
+  else if(id==10)proton();
+  else if(id==11)fields();
+  else planck();
+}
+
+void main(){
+  s=aSeed;VID=uint(gl_VertexID);t=uTime;
+  shape(uSA);
+  vec3 p=P,c=C;float a=A,z=Z;
+  if(uMix>0.){
+    vec3 p0=p,c0=c;float a0=a,z0=z;
+    shape(uSB);
+    float m=ease(uMix*1.6-s.w*.6);
+    p=mix(p0,P,m);c=mix(c0,C,m);a=mix(a0,A,m);z=mix(z0,Z,m);
+  }
+  vec3 w=(p-uAim)*uScale+uShift;
+  vec4 v=uView*vec4(w,1.);
+  gl_Position=uProj*v;
+  float dd=-v.z;
+  float ps=uPx*z/max(dd,.02);
+  float sub=ps<1.?ps*ps:1.;
+  gl_PointSize=clamp(ps,1.,40.);
+  vA=a*uAlpha*sub*smoothstep(.12,.7,dd)*(ps>40.?1600./(ps*ps):1.);
+  if(dd<=0.)vA=0.;
+  vCol=c;
+}`;
+
+var FS=`#version 300 es
+precision mediump float;
+in vec3 vCol;in float vA;out vec4 o;
+void main(){vec2 d=gl_PointCoord*2.-1.;float r=dot(d,d);if(r>1.)discard;float f=1.-r;f*=f;o=vec4(vCol*vA*f,1.);}`;
+
+var canvas=document.getElementById("c");
+var gl=canvas.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});
+if(!gl){document.getElementById("fail").style.display="flex";return;}
+function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;}
+var prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+gl.bindAttribLocation(prog,0,"aSeed");gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+var U={};["uSA","uSB","uMix","uTime","uPx","uAlpha","uScale","uN","uAim","uShift","uView","uProj"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+var vao=gl.createVertexArray();gl.bindVertexArray(vao);
+var buf=gl.createBuffer();
+
+var QS=new URLSearchParams(location.search);
+var COUNTS=[60000,120000,240000];
+var qi=QS.has("n")?Math.max(0,COUNTS.indexOf(+QS.get("n")*1000)):(Math.min(screen.width,screen.height)<700?0:1);
+var N=COUNTS[qi];
+var qBtn=document.getElementById("q");
+function setCount(i){
+  qi=i;N=COUNTS[i];
+  var seed=new Float32Array(N*4),x=2463534242;
+  for(var k=0;k<seed.length;k++){x^=x<<13;x^=x>>>17;x^=x<<5;seed[k]=(x>>>0)/4294967296;}
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,seed,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  qBtn.textContent=(N/1000)+"k";
+}
+setCount(qi);
+qBtn.addEventListener("click",function(){setCount((qi+1)%COUNTS.length);});
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);
+
+var DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,QS.has("scale")?+QS.get("scale"):2);
+  var w=Math.round(canvas.clientWidth*DPR),h=Math.round(canvas.clientHeight*DPR);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,w,h);
+}
+window.addEventListener("resize",resize);resize();
+
+// ---- small matrix helpers ----
+function persp(fy,as,n,f){var t=1/Math.tan(fy/2);return [t/as,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
+function look(e){
+  var z=[e[0],e[1],e[2]],l=Math.hypot(z[0],z[1],z[2]);z=[z[0]/l,z[1]/l,z[2]/l];
+  var x=[z[2],0,-z[0]];l=Math.hypot(x[0],x[2])||1;x=[x[0]/l,0,x[2]/l];
+  var y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+    -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];
+}
+
+// ---- the Atlas ----
+var ST=[],SRC={},RULER=[],LAST=0;
+var el=function(id){return document.getElementById(id);};
+var read=el("read"),slider=el("t"),playBtn=el("play"),sndBtn=el("snd"),infoBtn=el("info");
+var T=0,playing=false,holdT=0,leaveT=-1,shown=-1;
+function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+// steady speed through the powers of ten, with eased ends (so a long dive does not rush its middle)
+function glide(k,e){e=e||.22;var v=1/(1-e);
+  if(k<e)return v*k*k/(2*e);if(k>1-e){var r=1-k;return 1-v*r*r/(2*e);}return v*(k-e/2);}
+var LN10=Math.LN10;
+
+function seg(T){var i=Math.min(Math.floor(T),ST.length-1),k=T-i;if(i>=ST.length-1){i=ST.length-1;k=0;}return {i:i,k:k};}
+function logSize(T){
+  var g=seg(T),a=ST[g.i];if(g.k===0)return a.fov;var b=ST[g.i+1];
+  return a.transition.type==="zoom"?a.fov+(b.fov-a.fov)*glide(g.k):a.fov+(b.fov-a.fov)*ease(g.k);
+}
+
+function sup(n){return String(n).replace(/-/g,"⁻").replace(/\d/g,function(d){return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d];});}
+function fmtSize(lg){
+  var units=[[0,"m"],[-2,"cm"],[-3,"mm"],[-6,"µm"],[-9,"nm"],[-12,"pm"],[-15,"fm"],[-18,"am"]];
+  if(lg>=-20){
+    for(var u=0;u<units.length;u++){if(lg>=units[u][0]-(u===units.length-1?3:0)||u===units.length-1){
+      var v=Math.pow(10,lg-units[u][0]);return (v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+" "+units[u][1];}}
+  }
+  var e=Math.floor(lg),m=Math.pow(10,lg-e);return m.toFixed(1)+" × 10"+sup(e)+" m";
+}
+
+function buildRuler(){
+  var r=el("ruler");
+  // a metre down to 10^-19 m gets most of the height; the empty stretch to the Planck length is compressed
+  function y(lg){return lg>=-19?(-lg/19)*.8:.8+((-19-lg)/16)*.2;}
+  ruler.y=y;
+  for(var p=0;p>=-35;p--){
+    if(p<-19&&p>-34)continue;
+    var tk=document.createElement("div");tk.className="tk";tk.style.top=(y(p)*100)+"%";r.appendChild(tk);
+    if(p%3===0||p===-35){var tl=document.createElement("div");tl.className="tl";tl.style.top=(y(p)*100)+"%";tl.textContent="10"+sup(p);r.appendChild(tl);}
+  }
+  var gap=document.createElement("div");gap.className="gap";gap.style.top=(y(-26.5)*100)+"%";r.appendChild(gap);
+  var gl_=document.createElement("div");gl_.className="gapl";gl_.style.top=(y(-26.5)*100)+"%";gl_.textContent="16 powers of ten, compressed";r.appendChild(gl_);
+  RULER.forEach(function(x){
+    var d=document.createElement("div");d.className="ex";d.style.top=(y(x.log10)*100)+"%";d.textContent=x.name;x.el=d;r.appendChild(d);
+  });
+}
+function spreadRuler(){
+  var h=el("ruler").clientHeight,prev=-99;
+  RULER.forEach(function(x){var y=Math.max(ruler.y(x.log10)*h,prev+11);x.el.style.top=y+"px";prev=y;});
+}
+window.addEventListener("resize",function(){if(RULER.length)spreadRuler();});
+function ruler(lg){
+  el("marker").style.top=(ruler.y(lg)*100)+"%";
+  RULER.forEach(function(x){x.el.classList.toggle("near",Math.abs(x.log10-lg)<.8);});
+}
+
+function showText(i){
+  if(shown===i)return;shown=i;
+  var e=ST[i];
+  read.classList.add("out");
+  setTimeout(function(){
+    if(shown!==i)return;
+    el("title").textContent=e.title;
+    var chip=el("chip");chip.className="chip "+e.label;chip.textContent=e.label==="observed"?"Observed":e.label==="model"?"Model-dependent":"Artistic interpretation";
+    el("scale").innerHTML="";
+    var sc=document.createElement("span");sc.textContent=e.scale;el("scale").appendChild(sc);
+    el("note").textContent=e.note;
+    var dt=el("details");dt.innerHTML="";
+    e.details.forEach(function(d){var w=document.createElement("div"),h=document.createElement("h2"),p=document.createElement("p");
+      h.textContent=d.h;p.textContent=d.t;w.appendChild(h);w.appendChild(p);dt.appendChild(w);});
+    el("drawn").textContent=e.drawn?"How it is drawn: "+e.drawn:"";
+    var src=el("src");src.textContent="Sources: ";
+    e.sources.forEach(function(id,k){var so=SRC[id];if(!so)return;var a=document.createElement("a");a.href=so.url;a.target="_blank";a.rel="noopener";
+      a.textContent=so.short||so.publisher;a.title=so.title;if(k)src.appendChild(document.createTextNode(" · "));src.appendChild(a);});
+    read.classList.remove("out");
+  },shown<0?0:650);
+}
+function hideText(){if(shown===-2)return;shown=-2;read.classList.add("out");}
+
+function dwell(i){var e=ST[i];if(e.hold)return e.hold;
+  var words=(e.note+" "+e.details.map(function(d){return d.t;}).join(" ")).split(/\s+/).length;
+  return Math.max(12,Math.min(34,5+words/4.2));}
+function setPlaying(p){playing=p;playBtn.textContent=p?"Pause":"Play";if(p&&T>=ST.length-1){T=0;holdT=0;}}
+playBtn.addEventListener("click",function(){setPlaying(!playing);});
+function step(dt){
+  if(!playing)return;
+  var g=seg(T);
+  if(g.k===0){
+    if(leaveT>=0){leaveT+=dt;hideText();if(leaveT<1.1)return;leaveT=-1;T=g.i+1e-6;return;}
+    holdT+=dt;if(holdT<dwell(g.i))return;
+    if(g.i>=ST.length-1){setPlaying(false);return;}
+    holdT=0;leaveT=0;return;
+  }
+  var secs=ST[g.i].transition.secs;
+  T=Math.min(g.i+1,T+dt/secs);if(T>g.i+1-1e-6){T=g.i+1;holdT=0;}
+}
+slider.addEventListener("input",function(){T=parseFloat(slider.value);holdT=0;leaveT=-1;
+  var r=Math.round(T);if(Math.abs(T-r)<.04)T=r;});
+function go(i){T=Math.max(0,Math.min(ST.length-1,i));holdT=0;leaveT=-1;}
+infoBtn.addEventListener("click",function(){var o=read.classList.toggle("open");infoBtn.setAttribute("aria-pressed",o);});
+sndBtn.addEventListener("click",function(){var on=window.SND&&SND.toggle();sndBtn.setAttribute("aria-pressed",!!on);});
+window.addEventListener("keydown",function(e){
+  if(e.target&&e.target.tagName==="INPUT"&&e.key!==" ")return;
+  if(e.key===" "){e.preventDefault();setPlaying(!playing);}
+  else if(e.key==="ArrowRight"){go(Math.floor(T+1e-6)+1);}
+  else if(e.key==="ArrowLeft"){go(Math.ceil(T-1e-6)-1);}
+  else if(e.key==="m"||e.key==="M"){sndBtn.click();}
+});
+
+// drag to turn the view; it drifts back when let go
+var yawU=0,pitchU=0,drag=null;
+canvas.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointermove",function(e){if(!drag)return;yawU-=(e.clientX-drag.x)*.006;pitchU=Math.max(-1.2,Math.min(1.2,pitchU+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};});
+canvas.addEventListener("pointerup",function(){drag=null;});
+
+function camAt(i){var c=ST[i].camera||{};return {dist:c.dist||3.4,yaw:c.yaw||0,pitch:c.pitch||0,spin:c.spin===undefined?.03:c.spin};}
+
+// Powers-of-ten frames: before and during a dive, squares mark each power of ten between here and the
+// next stage, centred on the point we dive into. The last one is exactly the next stage's frame.
+var ov=el("o"),oc=ov.getContext("2d"),frameA=0;
+function frames(i,k,a,b,eye,pm,z){
+  var W=canvas.width,H=canvas.height;
+  if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H;}
+  oc.clearRect(0,0,W,H);
+  var zoomNext=i<ST.length-1&&a.transition.type==="zoom";
+  // at rest, only the next stage's frame shows, faintly: where the dive will go
+  var resting=k===0&&leaveT<0,want=!zoomNext?0:(z||k===0&&leaveT>=0)?1:resting?.45:0;
+  if(z)want*=1-ease((k-.86)/.12);
+  frameA+=(want-frameA)*Math.min(1,.12+(want>frameA?.08:.25));
+  if(frameA<.01||!zoomNext)return;
+  var d=(a.fov-b.fov)*LN10,lz=z?z.lz:0,c=z?z.shift:(a.transition.aim||[0,0,0]);
+  var V=look(eye),R=[V[0],V[4],V[8]],Up=[V[1],V[5],V[9]];
+  function proj(p){var x=0,y=0,w=0,v=[0,0,0,1];
+    for(var r=0;r<4;r++)v[r]=V[r]*p[0]+V[4+r]*p[1]+V[8+r]*p[2]+V[12+r];
+    x=pm[0]*v[0]+pm[4]*v[1]+pm[8]*v[2]+pm[12]*v[3];y=pm[1]*v[0]+pm[5]*v[1]+pm[9]*v[2]+pm[13]*v[3];w=pm[3]*v[0]+pm[7]*v[1]+pm[11]*v[2]+pm[15]*v[3];
+    return w>.01?[(x/w*.5+.5)*W,(.5-y/w*.5)*H]:null;}
+  var cb=camAt(i+1),hB=2*cb.dist*Math.tan(.435);
+  var lo=Math.ceil(b.fov-1e-6),hi=Math.floor(a.fov+1e-6),list=[];
+  for(var p=lo;p<=hi;p++)if(Math.abs(p-b.fov)>.08&&Math.abs(p-a.fov)>.08)list.push([p,fmtSize(p)]);
+  list.push([b.fov,b.title.split(/[:(]/)[0].trim()]);
+  var dpr=W/canvas.clientWidth;
+  oc.lineWidth=1.2*dpr;oc.font=(11*dpr)+"px system-ui,sans-serif";oc.textBaseline="bottom";
+  if(resting&&frameA<.5)list=list.slice(-1);
+  list.forEach(function(q){
+    var half=.5*hB*Math.pow(10,q[0]-b.fov)*Math.exp(lz-d),pts=[];
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){
+      pts.push(proj([c[0]+(R[0]*s[0]+Up[0]*s[1])*half,c[1]+(R[1]*s[0]+Up[1]*s[1])*half,c[2]+(R[2]*s[0]+Up[2]*s[1])*half]));});
+    if(pts.some(function(x){return !x;}))return;
+    var hpx=Math.abs(pts[2][1]-pts[0][1]),target=q[0]===b.fov;
+    var al=frameA*ease((hpx-6*dpr)/(24*dpr))*(1-ease((hpx-.9*H)/(.9*H)));
+    if(al<.01)return;
+    oc.strokeStyle="rgba("+(target?"255,214,140,":"190,210,255,")+(al*(target?.9:.5))+")";
+    oc.beginPath();oc.moveTo(pts[0][0],pts[0][1]);for(var m=1;m<4;m++)oc.lineTo(pts[m][0],pts[m][1]);oc.closePath();oc.stroke();
+    if(hpx>18*dpr){oc.fillStyle=oc.strokeStyle;var tx=Math.min(pts[3][0],pts[2][0]),ty=Math.min(pts[3][1],pts[2][1]);
+      oc.fillText(q[1],tx+2*dpr,ty-3*dpr);}
+  });
+}
+
+var liftS=0,t0=performance.now(),last=t0,fixedT=QS.has("time")?+QS.get("time"):null;
+function frame(now){
+  var dt=Math.min(.1,(now-last)/1000);last=now;
+  step(dt);
+  var time=fixedT!==null?fixedT:((now-t0)/1000)%3600;
+  if(!drag){yawU*=Math.pow(.6,dt);pitchU*=Math.pow(.6,dt);}
+  var g=seg(T),i=g.i,k=g.k,a=ST[i],b=ST[Math.min(i+1,ST.length-1)];
+  // camera: eased between the two stages
+  var ca=camAt(i),cb=camAt(Math.min(i+1,ST.length-1)),m=ease(k);
+  var dist=ca.dist+(cb.dist-ca.dist)*m,yaw=ca.yaw+(cb.yaw-ca.yaw)*m+yawU+time*(ca.spin+(cb.spin-ca.spin)*m),pitch=ca.pitch+(cb.pitch-ca.pitch)*m+pitchU;
+  var eye=[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)];
+  var asp=canvas.width/canvas.height;
+  gl.uniformMatrix4fv(U.uView,false,look(eye));
+  var pm=persp(.87,asp,.02,60);
+  var hud=document.querySelector(".hud"),lift=Math.min(.42,Math.max(0,(hud.offsetHeight-70)/canvas.clientHeight));
+  liftS+=(lift-liftS)*Math.min(1,dt*2);pm[9]=-liftS;
+  gl.uniformMatrix4fv(U.uProj,false,pm);
+  gl.uniform1f(U.uTime,time);gl.uniform1f(U.uN,N);
+  var px=canvas.height*.0062*Math.sqrt(120000/N);
+  gl.uniform1f(U.uPx,px);
+  var alpha=.33*Math.min(1.6,120000/N)*(asp<1?1.25:1);
+  gl.clearColor(.012,.016,.04,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  function pass(sa,sb,mix,scale,aim,shift,al){
+    gl.uniform1i(U.uSA,sa);gl.uniform1i(U.uSB,sb);gl.uniform1f(U.uMix,mix);gl.uniform1f(U.uScale,scale);
+    gl.uniform3fv(U.uAim,aim);gl.uniform3fv(U.uShift,shift);gl.uniform1f(U.uAlpha,alpha*al);
+    gl.drawArrays(gl.POINTS,0,N);
+  }
+  var Z0=[0,0,0],shiftNow=null;
+  if(k===0||i>=ST.length-1){pass(i,i,0,1,Z0,Z0,1);}
+  else if(a.transition.type==="morph"){pass(i,i+1,ease(k),1,Z0,Z0,1);}
+  else{
+    // zoom by d e-folds towards aim: scene A flies past, scene B grows out of the aim point
+    var d=(a.fov-b.fov)*LN10,gk=glide(k),lz=d*gk,aim=a.transition.aim||Z0,e=ease(gk*1.15);
+    var shift=[aim[0]*(1-e),aim[1]*(1-e),aim[2]*(1-e)];shiftNow=shift;
+    // the next scene is there from the start, at its true size: a speck at the aim that grows to fill
+    // the frame. It fades in only while it is too small to see, and the scene we leave fades once the
+    // next one covers about half the screen.
+    var lf=lz-d,fa=1-ease((lf+.9)/.8),fb=ease((lf+5.)/1.6);
+    if(fa>0)pass(i,i,0,Math.exp(lz),aim,shift,fa);
+    if(fb>0)pass(i+1,i+1,0,Math.exp(lz-d),Z0,shift,fb);
+  }
+  frames(i,k,a,b,eye,pm,(k>0&&a.transition.type==="zoom")?{lz:a.transition?(a.fov-b.fov)*LN10*glide(k):0,shift:shiftNow}:null);
+  // text: shown while resting on a stage, hidden while moving
+  if(k===0){if(leaveT<0)showText(i);}else if(k>.985){}else hideText();
+  if(document.activeElement!==slider)slider.value=T;
+  var lg=logSize(T);
+  el("size").textContent="Frame height "+fmtSize(lg);
+  el("pow").textContent=Math.round(-lg)+" powers of ten below a metre";
+  var rate="";
+  if(k>0&&a.transition.type==="zoom"&&playing){
+    var dl=(logSize(Math.min(T+.01,i+1))-logSize(Math.max(T-.01,i)))/(.02*a.transition.secs);
+    if(Math.abs(dl)>.02)rate="×10 smaller every "+(1/Math.abs(dl)).toFixed(1)+" s";
+  }else if(k===0)rate=ST[i].rest||"";
+  el("rate").textContent=rate;
+  ruler(lg);
+  if(window.SND)SND.update(T,k>0&&a.transition.type==="zoom");
+  requestAnimationFrame(frame);
+}
+
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+" "+r.status);return r.json();});}
+Promise.all([getJSON("data/stages.json"),getJSON("data/sources.json")]).then(function(d){
+  ST=d[0].stages.slice().sort(function(a,b){return a.stage-b.stage;}).slice(0,SHAPE_COUNT);
+  RULER=d[0].ruler;
+  d[1].sources.forEach(function(so){SRC[so.id]=so;});
+  slider.max=ST.length-1;
+  var tk=el("ticks");
+  ST.forEach(function(e,k){var i=document.createElement("i");i.textContent=e.tick;i.addEventListener("click",function(){go(k);});tk.appendChild(i);});
+  buildRuler();spreadRuler();
+  if(window.SND)SND.setup(ST);
+  function fromHash(){var h=location.hash.slice(1);if(!h)return;
+    var j=-1;ST.forEach(function(e,k){if(e.id===h)j=k;});if(j<0&&/^t\d+$/.test(h))j=parseInt(h.slice(1),10)/100;if(j>=0)go(Math.min(j,ST.length-1));}
+  fromHash();window.addEventListener("hashchange",fromHash);
+  requestAnimationFrame(frame);
+}).catch(function(err){el("note").textContent="Could not load the Atlas ("+err.message+"). Serve this folder over http, for example with: npm run serve";});
+})();
+</script>
+</body>
+</html>

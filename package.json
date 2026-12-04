@@ -1,0 +1,15 @@
+{
+  "name": "quantum-verse",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE-CONTENT.md",
+  "description": "A psychedelic, scientifically grounded dive from your fingertip to the Planck length.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
