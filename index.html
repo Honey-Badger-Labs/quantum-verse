@@ -762,7 +762,19 @@ function hideText(){if(shown===-2)return;shown=-2;read.classList.add("out");}
 function dwell(i){var e=ST[i];if(e.hold)return e.hold;
   var words=(e.note+" "+e.details.map(function(d){return d.t;}).join(" ")).split(/\s+/).length;
   return Math.max(12,Math.min(34,5+words/4.2));}
-function setPlaying(p){playing=p;playBtn.textContent=p?"Pause":"Play";if(p&&T>=ST.length-1){T=0;holdT=0;}}
+// keep the screen awake while the journey plays (Screen Wake Lock; quietly does nothing where unsupported)
+var wakeLock=null;
+function holdScreen(){
+  if(wakeLock||!("wakeLock" in navigator))return;
+  navigator.wakeLock.request("screen").then(function(l){
+    wakeLock=l;l.addEventListener("release",function(){wakeLock=null;});
+    if(!playing)releaseScreen();
+  }).catch(function(){});
+}
+function releaseScreen(){if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null;}}
+// the browser drops the lock when the tab is hidden; take it back on return
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&playing)holdScreen();});
+function setPlaying(p){playing=p;playBtn.textContent=p?"Pause":"Play";if(p&&T>=ST.length-1){T=0;holdT=0;}if(p)holdScreen();else releaseScreen();}
 playBtn.addEventListener("click",function(){setPlaying(!playing);});
 function step(dt){
   if(!playing)return;
@@ -858,7 +870,8 @@ function frame(now){
   gl.uniform1f(U.uTime,time);gl.uniform1f(U.uN,N);
   var px=canvas.height*.0062*Math.sqrt(120000/N);
   gl.uniform1f(U.uPx,px);
-  var alpha=.33*Math.min(1.6,120000/N)*(asp<1?1.25:1);
+  // laptops and desktops get more light per particle than they used to; phones (which looked right) keep theirs
+  var alpha=.33*Math.min(1.6,120000/N)*(asp<1?1.25:1.6);
   gl.clearColor(.012,.016,.04,1);gl.clear(gl.COLOR_BUFFER_BIT);
   function pass(sa,sb,mix,scale,aim,shift,al){
     gl.uniform1i(U.uSA,sa);gl.uniform1i(U.uSB,sb);gl.uniform1f(U.uMix,mix);gl.uniform1f(U.uScale,scale);
