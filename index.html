@@ -762,7 +762,19 @@ function hideText(){if(shown===-2)return;shown=-2;read.classList.add("out");}
 function dwell(i){var e=ST[i];if(e.hold)return e.hold;
   var words=(e.note+" "+e.details.map(function(d){return d.t;}).join(" ")).split(/\s+/).length;
   return Math.max(12,Math.min(34,5+words/4.2));}
-function setPlaying(p){playing=p;playBtn.textContent=p?"Pause":"Play";if(p&&T>=ST.length-1){T=0;holdT=0;}}
+// keep the screen awake while the journey plays (Screen Wake Lock; quietly does nothing where unsupported)
+var wakeLock=null;
+function holdScreen(){
+  if(wakeLock||!("wakeLock" in navigator))return;
+  navigator.wakeLock.request("screen").then(function(l){
+    wakeLock=l;l.addEventListener("release",function(){wakeLock=null;});
+    if(!playing)releaseScreen();
+  }).catch(function(){});
+}
+function releaseScreen(){if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null;}}
+// the browser drops the lock when the tab is hidden; take it back on return
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&playing)holdScreen();});
+function setPlaying(p){playing=p;playBtn.textContent=p?"Pause":"Play";if(p&&T>=ST.length-1){T=0;holdT=0;}if(p)holdScreen();else releaseScreen();}
 playBtn.addEventListener("click",function(){setPlaying(!playing);});
 function step(dt){
   if(!playing)return;
